@@ -18,7 +18,7 @@ export function last4(value: string): string {
 
 export function maskId(lastFour: string): string {
   const digits = lastFour.replace(/\D/g, "").slice(-4);
-  return `****${digits || "••••"}`;
+  return `\u2066****${digits || "••••"}\u2069`;
 }
 
 export function isMobile(value: string): boolean {

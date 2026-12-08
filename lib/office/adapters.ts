@@ -1,3 +1,4 @@
+import { coveragePortfolio } from "@/lib/office/coverage";
 import type { CompanyId } from "@/lib/office/types";
 
 export type AdapterMode = "mock";
@@ -50,6 +51,7 @@ export interface InsurerPricingAdapter {
 
 export interface VoicenterAdapter {
   status(): DialerStatus;
+  simulate(outcome: "answered" | "no_answer" | "other"): { connected: false; outcome: string; message: string };
 }
 
 export const sms2010: Sms2010Adapter = {
@@ -65,21 +67,18 @@ export const sms2010: Sms2010Adapter = {
 
 export const harHabituah: HarHabituahAdapter = {
   existingCovers(authorized) {
-    if (!authorized) {
-      return {
-        mode: "mock",
-        authorized: false,
-        source: "customer",
-        covers: [],
-        message: "אין מידע מהר הביטוח. ההשוואה לפי דיווח הלקוח בלבד",
-      };
-    }
+    const portfolio = coveragePortfolio(authorized);
     return {
       mode: "mock",
-      authorized: true,
-      source: "har_habituah",
-      covers: [{ company: "הפניקס", kind: "ריסק", sum: 500_000, monthlyPremium: 180 }],
-      message: "כיסוי לדוגמה שהוחזר מהמתאם. לא נשלפה הרשאה חיה",
+      authorized: portfolio.authorized,
+      source: portfolio.source,
+      covers: portfolio.policies.map((policy) => ({
+        company: policy.company,
+        kind: policy.kind,
+        sum: policy.sum,
+        monthlyPremium: policy.monthlyPremium,
+      })),
+      message: portfolio.message,
     };
   },
 };
@@ -106,6 +105,11 @@ export const voicenter: VoicenterAdapter = {
     mode: "mock",
     connected: false,
     message: "ממתין לאישור IP ולקוד API. אין חיוג ואין משיכת הקלטות",
+  }),
+  simulate: (outcome) => ({
+    connected: false,
+    outcome,
+    message: "סימולציה מקומית. לא יצאה שיחה ל־Voicenter",
   }),
 };
 

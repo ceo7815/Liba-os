@@ -7,11 +7,16 @@ import {
   ClipboardCheck,
   Landmark,
   LockKeyhole,
+  MessageCircle,
+  Phone,
   Receipt,
   Scale,
+  Shield,
   ShieldCheck,
+  Sparkles,
   Users,
   WalletCards,
+  Send,
 } from "lucide-react";
 import { Aurora } from "@/components/brand/aurora";
 import { LogoBadge } from "@/components/brand/logo-badge";
@@ -22,14 +27,19 @@ import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/office", label: "בית", icon: Landmark, audit: false },
-  { href: "/office/roles", label: "תפקידים", icon: Users, audit: false },
-  { href: "/office/audit", label: "יומן צפייה", icon: ShieldCheck, audit: true },
-  { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false },
-  { href: "/office/commissions", label: "עמלות", icon: Scale, audit: false },
-  { href: "/office/collections", label: "יתרות", icon: WalletCards, audit: false },
-  { href: "/office/sales", label: "מכירה", icon: ClipboardCheck, audit: false },
-  { href: "/office/redemptions", label: "פדיונות", icon: Receipt, audit: false },
+  { href: "/office", label: "בית", icon: Landmark, audit: false, group: "היום" },
+  { href: "/office/dialer", label: "חייגן", icon: Phone, audit: false, group: "היום" },
+  { href: "/office/touchpoints", label: "נקודות מגע", icon: MessageCircle, audit: false, group: "היום" },
+  { href: "/office/coach", label: "מאמן", icon: Sparkles, audit: false, group: "היום" },
+  { href: "/office/sales", label: "מכירה", icon: ClipboardCheck, audit: false, group: "עבודה" },
+  { href: "/office/coverage", label: "הר הביטוח", icon: Shield, audit: false, group: "עבודה" },
+  { href: "/office/redemptions", label: "פדיונות", icon: Receipt, audit: false, group: "עבודה" },
+  { href: "/office/commissions", label: "עמלות", icon: Scale, audit: false, group: "כסף" },
+  { href: "/office/collections", label: "יתרות", icon: WalletCards, audit: false, group: "כסף" },
+  { href: "/office/sumit", label: "חבילות", icon: Send, audit: false, group: "כסף" },
+  { href: "/office/roles", label: "תפקידים", icon: Users, audit: false, group: "מערכת" },
+  { href: "/office/audit", label: "יומן צפייה", icon: ShieldCheck, audit: true, group: "מערכת" },
+  { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false, group: "מערכת" },
 ] as const;
 
 function parseEntity(value: string | null): Entity {
@@ -92,22 +102,33 @@ export function OfficeFrame({
               ניהול ועמלות
             </p>
           </div>
-          <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3">
-            {links.map((item) => {
-              const active = pathname === item.href;
-              const Icon = item.icon;
+          <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-3 pb-3">
+            {["היום", "עבודה", "כסף", "מערכת"].map((group) => {
+              const items = links.filter((item) => item.group === group);
+              if (items.length === 0) return null;
               return (
-                <Link
-                  key={item.href}
-                  href={href(item.href)}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
-                    active ? "nav-live" : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
-                  )}
-                >
-                  <Icon className="size-4" />
-                  {item.label}
-                </Link>
+                <div key={group}>
+                  <p className="mb-1 px-3 text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">{group}</p>
+                  <div className="space-y-0.5">
+                    {items.map((item) => {
+                      const active = pathname === item.href;
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={href(item.href)}
+                          className={cn(
+                            "flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
+                            active ? "nav-live" : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
+                          )}
+                        >
+                          <Icon className="size-4" />
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })}
           </nav>

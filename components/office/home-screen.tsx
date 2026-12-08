@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpLeft, Scale, ShieldCheck, WalletCards } from "lucide-react";
+import { ArrowUpLeft, Phone, Scale, Shield, ShieldCheck, Sparkles, WalletCards } from "lucide-react";
 import { Glass, IconBadge, Pill } from "@/components/office/chrome";
 import { loadMfaOk } from "@/components/office/session";
 import { CountUp } from "@/components/ui/count-up";
@@ -90,9 +90,40 @@ export function HomeScreen() {
         </Link>
       </div>
 
-      <Glass index={5}>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Link href={href("/office/dialer")} className="block">
+          <Glass index={5} className="h-full">
+            <IconBadge icon={Phone} tone="teal" />
+            <h2 className="mt-4 text-lg font-semibold">חייגן</h2>
+            <p className="mt-1 text-sm text-muted-foreground">תור, סטטוס חי, והתראת הפסקה. בלי חיוג אמיתי.</p>
+          </Glass>
+        </Link>
+        <Link href={href("/office/coverage")} className="block">
+          <Glass index={6} className="h-full">
+            <IconBadge icon={Shield} tone="violet" />
+            <h2 className="mt-4 text-lg font-semibold">הר הביטוח</h2>
+            <p className="mt-1 text-sm text-muted-foreground">כיסוי קיים, פערים וכפל, מחובר להשוואה.</p>
+          </Glass>
+        </Link>
+        <Link href={href("/office/coach")} className="block">
+          <Glass index={7} className="h-full">
+            <IconBadge icon={Sparkles} tone="sun" />
+            <h2 className="mt-4 text-lg font-semibold">מאמן</h2>
+            <p className="mt-1 text-sm text-muted-foreground">טיוטת טיפ מספק מקומי, בלי מפתח.</p>
+          </Glass>
+        </Link>
+        <Link href={href("/office/sumit")} className="block">
+          <Glass index={8} className="h-full">
+            <IconBadge icon={WalletCards} tone="green" />
+            <h2 className="mt-4 text-lg font-semibold">חבילות</h2>
+            <p className="mt-1 text-sm text-muted-foreground">אישור שי ונדב. אין שליחה ל־SUMIT.</p>
+          </Glass>
+        </Link>
+      </div>
+
+      <Glass index={9}>
         <div className="flex flex-wrap items-center gap-2">
-          <Pill tone="warn">שלב 2 עוד לא באוויר</Pill>
+          <Pill tone="warn">החייגן על סימולציה</Pill>
           <Pill>{dialer.message}</Pill>
           <Pill tone="neutral">VSign {VSIGN_USED} מתוך {VSIGN_LIMIT} · רק תנאי חיתום</Pill>
         </div>

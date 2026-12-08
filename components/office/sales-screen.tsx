@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { fieldClass, Field, Glass, Pill } from "@/components/office/chrome";
 import {
@@ -11,7 +12,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatIls } from "@/lib/format/numbers";
-import { harHabituah, remoteSigning, sms2010, VSIGN_LIMIT, VSIGN_USED } from "@/lib/office/adapters";
+import { remoteSigning, sms2010, VSIGN_LIMIT, VSIGN_USED } from "@/lib/office/adapters";
+import { coveragePortfolio } from "@/lib/office/coverage";
 import { checksFor, healthLight, surenseNote, type SaleDraft } from "@/lib/office/completeness";
 import { documentKit } from "@/lib/office/documents";
 import { last4, retainCardLast4 } from "@/lib/office/mask";
@@ -107,7 +109,8 @@ export function SalesScreen() {
   const missing = checks.filter((check) => !check.ok);
   const ready = missing.length === 0 && entity === "liba";
   const light = healthLight(draft.healthAnswers);
-  const covers = harHabituah.existingCovers(authorized);
+  const portfolio = coveragePortfolio(authorized);
+  const coverageHref = `/office/coverage${params.toString() ? `?${params.toString()}` : ""}`;
   const card = sms2010.fillCustomerCard(["שם", "תעודת זהות", "טלפון", "כתובת", "עיסוק", "אמצעי תשלום"]);
 
   function patch(partial: Partial<SaleDraft>) {
@@ -256,10 +259,16 @@ export function SalesScreen() {
                 {authorized ? "עם הר הביטוח" : "דיווח לקוח בלבד"}
               </button>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">{covers.message}</p>
-            {covers.covers.map((cover) => (
-              <p key={cover.kind} className="mt-2 text-sm">קיים: {cover.company}, {cover.kind}, {formatIls(cover.sum)}, {formatIls(cover.monthlyPremium)} בחודש.</p>
+            <p className="mt-2 text-xs text-muted-foreground">{portfolio.message}</p>
+            {portfolio.policies.slice(0, 2).map((cover) => (
+              <p key={cover.id} className="mt-2 text-sm">קיים: {cover.company}, {cover.kind}, {formatIls(cover.sum)}, {formatIls(cover.monthlyPremium)} בחודש.</p>
             ))}
+            {portfolio.gaps.map((gap) => (
+              <p key={gap} className="mt-2 text-sm">{gap}</p>
+            ))}
+            <Link href={coverageHref} className="mt-2 inline-block text-xs font-semibold text-[#8a5a00]">
+              לתיק הר הביטוח המלא
+            </Link>
             <ol className="mt-3 max-h-[28rem] space-y-2 overflow-auto">
               {quotes.map((quote, index) => {
                 const selected = quote.id === draft.selectedQuoteId;

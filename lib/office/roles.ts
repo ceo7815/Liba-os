@@ -122,3 +122,15 @@ export function can(persona: OfficePersona, capability: OfficeCapability): boole
 export function seesOwnRowsOnly(persona: OfficePersona): boolean {
   return !can(persona, "see_all_rows");
 }
+
+/** Managers see every rep. Doron sees his team. A rep sees only himself. */
+export function visibleRepKeys(persona: OfficePersona): "all" | Array<"doron" | "shalev" | "yoed"> {
+  if (can(persona, "see_all_rows")) return "all";
+  if (persona.role === "team_lead") return ["doron", "shalev", "yoed"];
+  return persona.repKey ? [persona.repKey] : [];
+}
+
+export function canSeeRep(persona: OfficePersona, repKey: "doron" | "shalev" | "yoed"): boolean {
+  const keys = visibleRepKeys(persona);
+  return keys === "all" || keys.includes(repKey);
+}
