@@ -4,6 +4,7 @@ import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  CalendarDays,
   ClipboardCheck,
   Landmark,
   LockKeyhole,
@@ -42,6 +43,9 @@ const NAV = [
   { href: "/office/actions", label: "תור פעולה", icon: ClipboardCheck, audit: false, group: "עבודה" },
   { href: "/office/leads", label: "לידים", icon: MessageCircle, audit: false, group: "עבודה" },
   { href: "/office/backup", label: "גיבוי", icon: Shield, audit: false, group: "מערכת" },
+  { href: "/office/weekly", label: "דוח שבועי", icon: Send, audit: false, group: "כסף" },
+  { href: "/office/costs", label: "עלות מעביד", icon: WalletCards, audit: false, group: "כסף" },
+  { href: "/office/holidays", label: "חגים", icon: CalendarDays, audit: false, group: "היום" },
   { href: "/office/roles", label: "תפקידים", icon: Users, audit: false, group: "מערכת" },
   { href: "/office/audit", label: "יומן צפייה", icon: ShieldCheck, audit: true, group: "מערכת" },
   { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false, group: "מערכת" },

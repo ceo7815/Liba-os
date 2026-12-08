@@ -1,5 +1,6 @@
 import { documentKit, type KitDocument } from "@/lib/office/documents";
 import { isIsraeliId, isMobile } from "@/lib/office/mask";
+import { formIssues, type SaleFormExtras } from "@/lib/office/sale-form";
 import type { CompanyId } from "@/lib/office/types";
 
 export type SaleDraft = {
@@ -37,6 +38,8 @@ export type SaleDraft = {
   selectedPremium: number | null;
   healthAnswers: Array<"yes" | "no" | "">;
   decision: string;
+  /** Repeating rows from Shai's paper form. Absent on older drafts. */
+  extras?: SaleFormExtras;
 };
 
 export type Check = { id: string; label: string; ok: boolean };
@@ -90,6 +93,14 @@ export function completeness(draft: SaleDraft, docs: KitDocument[]): Check[] {
   }
   if (draft.appointing) {
     checks.push({ id: "appoint-doc", label: "טופס מינוי כשיש מינוי", ok: docs.some((doc) => doc.id === "appointment" && doc.included) });
+  }
+  if (draft.extras) {
+    const issues = formIssues(draft.extras);
+    if (issues.length === 0) {
+      checks.push({ id: "paper-form", label: "שורות חוזרות בטופס: מבוטחים, מוטבים, שעבוד ומחירים", ok: true });
+    } else {
+      for (const issue of issues) checks.push({ id: issue.id, label: issue.label, ok: false });
+    }
   }
   return checks;
 }

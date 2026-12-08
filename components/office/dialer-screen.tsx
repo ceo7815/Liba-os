@@ -14,6 +14,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { voicenter } from "@/lib/office/adapters";
+import { meckano } from "@/lib/office/meckano";
+import { holidayOn } from "@/lib/office/holidays";
+import { DEMO_TODAY } from "@/lib/office/types";
 import {
   DEMO_NOW_MINUTES,
   PRESENCE,
@@ -43,6 +46,7 @@ export function DialerScreen() {
   const entity: Entity = params.get("entity") === "shemesh" ? "shemesh" : "liba";
   const gate = useDemoPhase(`${persona.id}:${entity}`);
   const [now, setNow] = useState(DEMO_NOW_MINUTES);
+  const [day, setDay] = useState(DEMO_TODAY);
   const [items, setItems] = useState(QUEUE);
   const [card, setCard] = useState<QueueItem | null>(null);
   const queue = useMemo(() => visibleQueue(items, persona, entity), [items, persona, entity]);
@@ -69,6 +73,9 @@ export function DialerScreen() {
           <button type="button" className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold" onClick={() => setNow(now === DEMO_NOW_MINUTES ? 19 * 60 : DEMO_NOW_MINUTES)}>
             השעה {clock(now)}
           </button>
+          <button type="button" className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold" onClick={() => setDay(day === DEMO_TODAY ? "2026-04-02" : DEMO_TODAY)}>
+            {holidayOn(day) ? "חג, ממתין לאישור" : day}
+          </button>
         </div>
       </header>
       <DataGate phase={gate.phase} onRetry={gate.retry} empty={queue.length === 0 && people.length === 0} emptyTitle="אין תור בתפקיד הזה">
@@ -79,7 +86,7 @@ export function DialerScreen() {
           </div>
           <div>
             <p className="text-[11px] font-semibold">אפשר לחייג</p>
-            <p className="mt-2 text-4xl"><CountUp value={queue.filter((item) => queueAction(item, now).action === "dial").length} text={(value) => String(Math.round(value))} /></p>
+            <p className="mt-2 text-4xl"><CountUp value={queue.filter((item) => queueAction(item, now, day).action === "dial").length} text={(value) => String(Math.round(value))} /></p>
           </div>
           <div>
             <p className="text-[11px] font-semibold">התראות הפסקה</p>
@@ -100,12 +107,13 @@ export function DialerScreen() {
                 <Pill tone={person.status === "break" ? "bad" : person.status === "call" ? "ok" : "sun"}>{STATUS_LABEL[person.status]}</Pill>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{person.minutes} דקות במצב · {person.answers} מענים מתוך {person.calls}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Meckano: {meckano.attendance(person.repKey).hours} שעות · {meckano.attendance(person.repKey).note}</p>
             </Glass>
           ))}
         </div>
         <div className="grid gap-3">
           {queue.map((item) => {
-            const action = queueAction(item, now);
+            const action = queueAction(item, now, day);
             return (
               <Glass key={item.id} className="flex flex-wrap items-center justify-between gap-3 [content-visibility:auto]">
                 <div className="flex items-center gap-3">

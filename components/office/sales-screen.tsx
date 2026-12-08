@@ -19,7 +19,10 @@ import { documentKit } from "@/lib/office/documents";
 import { last4, retainCardLast4 } from "@/lib/office/mask";
 import { ageOn, marketQuotes, OCCUPATIONS, recommend } from "@/lib/office/pricing";
 import { personaById } from "@/lib/office/roles";
+import { demoExtras } from "@/lib/office/sale-form";
 import { DEMO_TODAY, type Entity } from "@/lib/office/types";
+import { SalePaper } from "@/components/office/sale-paper";
+import { comparisonHtml, downloadHtml } from "@/lib/office/comparison-doc";
 
 const QUESTIONS = [
   "יש מחלה כרונית או תרופה קבועה?",
@@ -65,6 +68,7 @@ function emptyDraft(seller: string): SaleDraft {
     selectedPremium: 54,
     healthAnswers: ["no", "no", "no", "no", "no"],
     decision: "פוליסה חדשה מול הפער בכיסוי הקיים",
+    extras: demoExtras(),
   };
 }
 
@@ -248,6 +252,30 @@ export function SalesScreen() {
               </button>
             </div>
             <p className="mt-2 text-sm">מוצג: {draft.cardValid ? last4(draft.cardLast4) : "אין כרטיס תקין"}</p>
+          </Glass>
+          <SalePaper
+            extras={draft.extras}
+            onChange={(extras) => patch({ extras })}
+          />
+          <Glass>
+            <h2 className="font-semibold">השוואה להדפסה</h2>
+            <p className="mt-1 text-xs text-muted-foreground">תצוגה והורדה בלבד. אין שליחה ללקוח.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" className="h-10 rounded-full bg-[#1d1d1f] px-4 text-sm font-semibold text-white" onClick={() => downloadHtml("hadas-comparison.html", comparisonHtml(draft))}>
+                הורדת המסמך
+              </button>
+              <button
+                type="button"
+                className="h-10 rounded-full bg-white px-4 text-sm font-semibold"
+                onClick={() => {
+                  const frame = document.getElementById("comparison-frame") as HTMLIFrameElement | null;
+                  frame?.contentWindow?.print();
+                }}
+              >
+                שמירה כ־PDF
+              </button>
+            </div>
+            <iframe id="comparison-frame" title="תצוגת דוח השוואה" className="mt-3 h-72 w-full rounded-2xl bg-white" srcDoc={comparisonHtml(draft)} />
           </Glass>
         </div>
 

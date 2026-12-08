@@ -1,3 +1,4 @@
+import { isBlockedDay } from "@/lib/office/holidays";
 import { canSeeRep, type OfficePersona } from "@/lib/office/roles";
 import type { Entity, RepKey } from "@/lib/office/types";
 
@@ -36,7 +37,11 @@ export function withinDialHours(minutes: number): boolean {
   return minutes >= DIAL_START_MINUTES && minutes < DIAL_END_MINUTES;
 }
 
-export function queueAction(item: QueueItem, nowMinutes: number): { action: QueueAction; reason: string } {
+export function queueAction(item: QueueItem, nowMinutes: number, onDate?: string): { action: QueueAction; reason: string } {
+  if (onDate) {
+    const block = isBlockedDay(onDate);
+    if (block.blocked) return { action: "closed_hours", reason: block.reason };
+  }
   if (!withinDialHours(nowMinutes)) {
     return { action: "closed_hours", reason: "מחוץ לשעות 10:00–18:00" };
   }

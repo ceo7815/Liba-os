@@ -1,3 +1,4 @@
+import { isBlockedDay } from "@/lib/office/holidays";
 import { can, canSeeRep, type OfficePersona } from "@/lib/office/roles";
 import type { Entity, RepKey } from "@/lib/office/types";
 
@@ -36,7 +37,8 @@ export function isShabbat(iso: string): boolean {
 }
 
 export function sendDecision(item: Touchpoint, persona: OfficePersona): { ok: boolean; reason: string } {
-  if (isShabbat(item.on)) return { ok: false, reason: "אין שליחה בשבת" };
+  const block = isBlockedDay(item.on);
+  if (block.blocked) return { ok: false, reason: block.reason === "שבת" ? "אין שליחה בשבת" : `אין שליחה. ${block.reason}` };
   if (!item.consent) return { ok: false, reason: "אין הסכמה" };
   if (!can(persona, "approve_outbound")) {
     return { ok: false, reason: "רק שי מאשר הודעה יוצאת" };
