@@ -77,7 +77,8 @@ test("the demo walk keeps override and entities apart", async () => {
     const sale = await text(page);
     assert.match(sale, /דף המכירה/);
     assert.match(sale, /תאריך הגשת מכירה/);
-    assert.match(sale, /קמפיין פייסבוק\/אינסטגרם/);
+    assert.match(sale, /פייסבוק \/ אינסטגרם/);
+    assert.match(sale, /מספרי סוכן — עד 3 חברות/);
     await page.getByRole("tab", { name: "2. מצב ישן" }).click();
     const oldPage = await text(page);
     assert.match(oldPage, /החרגות/);
@@ -90,9 +91,13 @@ test("the demo walk keeps override and entities apart", async () => {
     assert.match(newPage, /סיעוד/);
     assert.match(newPage, /חוסן למחר/);
     assert.match(newPage, /מגן חודשי/);
-    assert.match(newPage, /השוואה להדפסה/);
-    await page.getByRole("tab", { name: "4. תשלום וחתימה" }).click();
-    assert.match(await text(page), /חתימה אחת מאשרת את כל העמודים/);
+    assert.match(newPage, /מצב חדש — השוואה מול המצב הישן/);
+    await page.getByRole("tab", { name: "4. תשלום, טבלאות וחתימה" }).click();
+    const pay = await text(page);
+    assert.match(pay, /חתימה אחת לכל הטופס/);
+    assert.match(pay, /מאשרת את כל ארבעת העמודים/);
+    assert.match(pay, /הדפסה \/ PDF/);
+    assert.doesNotMatch(pay, /4111/);
 
     await page.goto(`${BASE}/office/dialer?as=shalev`, { waitUntil: "networkidle" });
     assert.match(await text(page), /מסך תור החיוג/);

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ClipboardCheck } from "lucide-react";
-import { fieldClass, Field, Glass, Pill, ScreenTitle } from "@/components/office/chrome";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import {
   Dialog,
   DialogContent,
@@ -17,13 +17,13 @@ import { remoteSigning, sms2010, VSIGN_LIMIT, VSIGN_USED } from "@/lib/office/ad
 import { coveragePortfolio } from "@/lib/office/coverage";
 import { checksFor, healthLight, surenseNote, type SaleDraft } from "@/lib/office/completeness";
 import { documentKit } from "@/lib/office/documents";
-import { last4, retainCardLast4 } from "@/lib/office/mask";
 import { ageOn, marketQuotes, OCCUPATIONS, recommend } from "@/lib/office/pricing";
 import { loadTariffBook, NEEDS_TARIFF, type TariffBook } from "@/lib/office/tariff";
 import { personaById } from "@/lib/office/roles";
 import { demoExtras } from "@/lib/office/sale-form";
+import { demoSaleV2, saleV2Html, V2_PAGES, v2Missing, type SaleV2 } from "@/lib/office/sale-v2";
 import { DEMO_TODAY, type Entity } from "@/lib/office/types";
-import { SalePaper } from "@/components/office/sale-paper";
+import { SaleV2Form } from "@/components/office/sale-v2-form";
 import { comparisonHtml, downloadHtml } from "@/lib/office/comparison-doc";
 
 const QUESTIONS = [
@@ -79,8 +79,8 @@ export function SalesScreen() {
   const persona = personaById(params.get("as"));
   const entity: Entity = params.get("entity") === "shemesh" ? "shemesh" : "liba";
   const [draft, setDraft] = useState<SaleDraft>(() => emptyDraft(persona.name));
+  const [v2, setV2] = useState<SaleV2>(() => demoSaleV2(persona.name));
   const [authorized, setAuthorized] = useState(true);
-  const [cardInput, setCardInput] = useState("");
   const [sign, setSign] = useState<"idle" | "sent" | "opened" | "signed">("idle");
   const [ask, setAsk] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -118,6 +118,7 @@ export function SalesScreen() {
     appointing: draft.appointing,
   });
   const checks = checksFor(draft);
+  const v2Gaps = v2Missing(v2);
   const missing = checks.filter((check) => !check.ok);
   const ready = missing.length === 0 && entity === "liba";
   const light = healthLight(draft.healthAnswers);
@@ -139,12 +140,6 @@ export function SalesScreen() {
     });
   }
 
-  function checkCard() {
-    const result = retainCardLast4(cardInput);
-    setCardInput("");
-    patch({ paymentMethod: "card", cardValid: result.ok, cardLast4: result.last4 });
-  }
-
   if (entity !== "liba") {
     return (
       <Glass>
@@ -159,12 +154,9 @@ export function SalesScreen() {
       <header>
         <ScreenTitle icon={ClipboardCheck} kicker="טופס תפעול בשיחה" title="דף המכירה" detail={card.message} />
         <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="עמודי הטופס">
-          {([
-            [1, "1. פרטי לקוח"],
-            [2, "2. מצב ישן"],
-            [3, "3. מצב חדש"],
-            [4, "4. תשלום וחתימה"],
-          ] as const).map(([id, label]) => (
+          {V2_PAGES.map((label, index) => {
+            const id = (index + 1) as 1 | 2 | 3 | 4;
+            return (
             <button
               key={id}
               type="button"
@@ -172,7 +164,7 @@ export function SalesScreen() {
               aria-selected={page === id}
               className={`tab-key h-10 rounded-full px-4 text-sm font-semibold ${page === id ? "bg-[#1d1d1f] text-white" : "bg-white"}`}
               onClick={() => {
-                if (id > page && checks.some((item) => !item.ok)) return;
+                if (id > page && (checks.some((item) => !item.ok) || v2Gaps.length > 0)) return;
                 setPage(id);
               }}
               onKeyDown={(event) => {
@@ -183,97 +175,20 @@ export function SalesScreen() {
             >
               {label}
             </button>
-          ))}
+            );
+          })}
         </div>
-        {checks.some((item) => !item.ok) ? (
+        {v2Gaps.length > 0 || checks.some((item) => !item.ok) ? (
           <p className="mt-3 text-sm text-rose-700" role="alert">
-            אי אפשר להתקדם לעמוד הבא. חסר: {checks.filter((item) => !item.ok).map((item) => item.label).join(", ")}
+            אי אפשר להתקדם לעמוד הבא. חסר: {[...v2Gaps, ...checks.filter((item) => !item.ok).map((item) => item.label)].join(", ")}
           </p>
         ) : (
-          <p className="mt-3 text-sm text-emerald-800">כל שדות החובה מולאו. חתימה אחת מאשרת את כל העמודים.</p>
+          <p className="mt-3 text-sm text-emerald-800">כל שדות החובה מולאו. חתימה אחת לכל הטופס: חתימת הלקוח ובן/בת הזוג כאן מאשרת את כל ארבעת העמודים.</p>
         )}
       </header>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div key={page} className="view-swap grid gap-4">
-          {page === 1 ? <Glass>
-            <h2 className="font-semibold">1. פרטי לקוח</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Field label="תאריך הגשת מכירה" required>
-                <input className={fieldClass} type="date" value={draft.saleDate} onChange={(event) => patch({ saleDate: event.target.value })} />
-              </Field>
-              <Field label="מקור ליד" required>
-                <select className={fieldClass} value={draft.leadSource} onChange={(event) => patch({ leadSource: event.target.value })}>
-                  {["קמפיין פייסבוק/אינסטגרם", "וואטסאפ", "הפניה מלקוח", "הזנה ידנית", "שיחה נכנסת מגוגל"].map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="שם מלא" required>
-                <input className={fieldClass} value={draft.primaryName} onChange={(event) => patch({ primaryName: event.target.value })} />
-              </Field>
-              <Field label="ת.ז." required hint="נשמרות ומוצגות ארבע ספרות בלבד אחרי הבדיקה">
-                <input className={fieldClass} value={draft.primaryId} onChange={(event) => patch({ primaryId: event.target.value })} dir="ltr" />
-              </Field>
-              <Field label="תאריך לידה" required hint={`גיל להצעה: ${age}`}>
-                <input className={fieldClass} type="date" value={draft.dob} onChange={(event) => patch({ dob: event.target.value })} />
-              </Field>
-              <Field label="מין" required>
-                <select className={fieldClass} value={draft.sex} onChange={(event) => patch({ sex: event.target.value as SaleDraft["sex"] })}>
-                  <option value="male">גבר</option>
-                  <option value="female">אישה</option>
-                </select>
-              </Field>
-              <Field label="עישון" required>
-                <select className={fieldClass} value={draft.smoker ? "yes" : "no"} onChange={(event) => patch({ smoker: event.target.value === "yes" })}>
-                  <option value="no">לא</option>
-                  <option value="yes">כן, כולל אלקטרונית</option>
-                </select>
-              </Field>
-              <Field label="עיסוק" required>
-                <select className={fieldClass} value={draft.occupationId} onChange={(event) => patch({ occupationId: event.target.value })}>
-                  {OCCUPATIONS.map((item) => (
-                    <option key={item.id} value={item.id}>{item.label}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="גובה" required>
-                <input className={fieldClass} inputMode="numeric" value={draft.heightCm} onChange={(event) => patch({ heightCm: event.target.value })} />
-              </Field>
-              <Field label="משקל" required>
-                <input className={fieldClass} inputMode="numeric" value={draft.weightKg} onChange={(event) => patch({ weightKg: event.target.value })} />
-              </Field>
-              <Field label="נייד" required>
-                <input className={fieldClass} value={draft.mobile} onChange={(event) => patch({ mobile: event.target.value })} dir="ltr" />
-              </Field>
-              <Field label="דוא״ל" required>
-                <input className={fieldClass} value={draft.email} onChange={(event) => patch({ email: event.target.value })} dir="ltr" />
-              </Field>
-              <Field label="סכום ביטוח" required>
-                <input className={fieldClass} inputMode="numeric" value={draft.sum} onChange={(event) => patch({ sum: event.target.value })} />
-              </Field>
-              <Field label="תשלום חודשי במצב הישן" required>
-                <input className={fieldClass} inputMode="numeric" value={draft.oldMonthly} onChange={(event) => patch({ oldMonthly: event.target.value })} />
-              </Field>
-              <Field label="כתובת מגורים" required>
-                <input className={fieldClass} value={draft.address} onChange={(event) => patch({ address: event.target.value })} />
-              </Field>
-              <Field label="מצב משפחתי" required>
-                <input className={fieldClass} value={draft.marital} onChange={(event) => patch({ marital: event.target.value })} />
-              </Field>
-              <Field label="קופת חולים" required>
-                <input className={fieldClass} value={draft.healthFund} onChange={(event) => patch({ healthFund: event.target.value })} />
-              </Field>
-              <Field label="שב״ן" required>
-                <input className={fieldClass} value={draft.shaban} onChange={(event) => patch({ shaban: event.target.value })} />
-              </Field>
-              <Field label="תאריך תחילת ביטוח" required>
-                <input className={fieldClass} type="date" value={draft.startDate} onChange={(event) => patch({ startDate: event.target.value })} />
-              </Field>
-              <Field label="מנהל תיק לקוח" required>
-                <input className={fieldClass} value={draft.portfolioManager} onChange={(event) => patch({ portfolioManager: event.target.value })} />
-              </Field>
-            </div>
-          </Glass> : null}
+          <SaleV2Form page={page} form={v2} onChange={setV2} />
 
           {page === 1 ? <Glass>
             <div className="flex items-center justify-between gap-2">
@@ -304,31 +219,12 @@ export function SalesScreen() {
           </Glass> : null}
 
           {page === 4 ? <Glass>
-            <h2 className="font-semibold">תשלום לחתימה</h2>
-            <p className="mt-1 text-xs text-muted-foreground">מספר מלא לא נשמר. אחרי בדיקה נשארות ארבע ספרות.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <input
-                className={`${fieldClass} max-w-xs`}
-                placeholder="כרטיס לבדיקה"
-                value={cardInput}
-                autoComplete="off"
-                onChange={(event) => setCardInput(event.target.value)}
-                dir="ltr"
-              />
-              <button type="button" onClick={checkCard} className="h-11 rounded-full bg-white px-4 text-sm font-semibold">
-                בדוק והסתר
-              </button>
-            </div>
-            <p className="mt-2 text-sm">מוצג: {draft.cardValid ? last4(draft.cardLast4) : "אין כרטיס תקין"}</p>
-            <p className="mt-2 text-sm">חתימה אחת מאשרת את כל העמודים.</p>
+            <h2 className="font-semibold">הדפסה / PDF</h2>
+            <p className="mt-1 text-xs text-muted-foreground">המסמך משחזר את פריסת v2. אין שליחה.</p>
+            <button type="button" className="mt-3 h-10 rounded-full bg-[#1d1d1f] px-4 text-sm font-semibold text-white" onClick={() => downloadHtml("sale-v2.html", saleV2Html(v2))}>הדפסה / PDF</button>
           </Glass> : null}
-          <SalePaper
-            extras={draft.extras}
-            onChange={(extras) => patch({ extras })}
-            page={page}
-          />
           {page === 3 ? <Glass>
-            <h2 className="font-semibold">השוואה להדפסה</h2>
+            <h2 className="font-semibold">תצוגה משוערת, אין קובץ של הדס</h2>
             <p className="mt-1 text-xs text-muted-foreground">תצוגה והורדה בלבד. אין שליחה ללקוח.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="h-10 rounded-full bg-[#1d1d1f] px-4 text-sm font-semibold text-white" onClick={() => downloadHtml("hadas-comparison.html", comparisonHtml(draft))}>
