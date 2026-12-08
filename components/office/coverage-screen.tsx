@@ -9,6 +9,7 @@ import { DataGate, PhaseTools, useDemoPhase } from "@/components/office/states";
 import { formatIls } from "@/lib/format/numbers";
 import { harHabituah } from "@/lib/office/adapters";
 import { coveragePortfolio } from "@/lib/office/coverage";
+import { parseHarHabituah, type HarPolicy } from "@/lib/office/har-habituah-import";
 import { maskId } from "@/lib/office/mask";
 import type { Entity } from "@/lib/office/types";
 
@@ -19,6 +20,9 @@ export function CoverageScreen() {
   const salesHref = query ? `/office/sales?${query}` : "/office/sales";
   const gate = useDemoPhase(entity);
   const [authorized, setAuthorized] = useState(true);
+  const [imported, setImported] = useState<HarPolicy[] | null>(null);
+  const [importNotes, setImportNotes] = useState<string[]>([]);
+  const [exportText, setExportText] = useState("");
   const book = coveragePortfolio(authorized);
   const viaAdapter = harHabituah.existingCovers(authorized);
 
@@ -42,7 +46,28 @@ export function CoverageScreen() {
           </button>
         </div>
       </header>
-      <DataGate phase={gate.phase} onRetry={gate.retry} empty={!authorized} emptyTitle="אין תיק מהר הביטוח" emptyDetail={book.message}>
+      <Glass className="grid gap-2 p-4">
+        <label className="text-sm font-bold" htmlFor="har-export">ייצוא הר הביטוח</label>
+        <textarea id="har-export" className="min-h-24 rounded-2xl border bg-background p-3 text-sm" placeholder="חברה,מספר פוליסה,סוג מוצר,תחום,פרמיה,סוג פרמיה" value={exportText} onChange={(event) => setExportText(event.target.value)} />
+        <button
+          type="button"
+          className="w-fit rounded-full bg-foreground px-4 py-2 text-sm font-bold text-background"
+          onClick={() => {
+            const parsed = parseHarHabituah(exportText);
+            setImported(parsed.policies);
+            setImportNotes([...parsed.issues, ...parsed.duplicates]);
+          }}
+        >
+          קרא את הייצוא
+        </button>
+        {importNotes.map((note) => <p key={note} className="text-sm">{note}</p>)}
+        {imported?.map((policy) => (
+          <p key={`${policy.company}-${policy.policyNumber}`} className="text-sm">
+            {policy.company} · {policy.kind} · {formatIls(policy.monthlyPremium)} בחודש
+          </p>
+        ))}
+      </Glass>
+      <DataGate phase={gate.phase} onRetry={gate.retry} empty={!authorized && !imported} emptyTitle="אין תיק מהר הביטוח" emptyDetail={book.message}>
         <section className="kpi-hero kpi-cube p-5">
           <p className="text-[11px] font-semibold">{book.customer}</p>
           <p className="mt-2 text-3xl">{book.policies.length} פוליסות לדוגמה</p>

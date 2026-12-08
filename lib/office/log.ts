@@ -8,7 +8,7 @@ export type OfficeLogFields = Record<string, string | number | boolean | null>;
 export function officeLogLine(level: OfficeLogLevel, event: string, fields: OfficeLogFields = {}): string {
   const safe: OfficeLogFields = {};
   for (const [key, value] of Object.entries(fields)) {
-    if (SECRET_KEY.test(key)) continue;
+    if (key !== "idempotencyKey" && SECRET_KEY.test(key)) continue;
     if (typeof value === "string" && value.length > 240) {
       safe[key] = value.slice(0, 240);
       continue;

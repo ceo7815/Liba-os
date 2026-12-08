@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { officePlaceCall } from "@/app/office/dial-action";
 import { voicenter } from "@/lib/office/adapters";
 import { meckano } from "@/lib/office/meckano";
 import { holidayOn } from "@/lib/office/holidays";
@@ -49,12 +50,14 @@ export function DialerScreen() {
   const [day, setDay] = useState(DEMO_TODAY);
   const [items, setItems] = useState(QUEUE);
   const [card, setCard] = useState<QueueItem | null>(null);
+  const [vendor, setVendor] = useState("ארגז חול · NOTCALLED");
   const queue = useMemo(() => visibleQueue(items, persona, entity), [items, persona, entity]);
   const people = visiblePresence(PRESENCE, persona);
   const alerts = people.filter((person) => person.status === "break" && breakAlert(person.minutes));
   const showAlert = alerts.length > 0 && (can(persona, "see_all_rows") || persona.role === "team_lead");
 
   function dial(item: QueueItem, outcome: DialOutcome) {
+    void officePlaceCall(item.id).then((result) => setVendor(`${result.mode} · ${result.dialStatus}${result.recording ? " · יש הקלטה" : ""}`));
     const result = voicenter.simulate(outcome);
     const next = afterAttempt(item, outcome, now);
     setItems((current) => current.map((row) => (row.id === item.id ? next : row)));
@@ -64,7 +67,7 @@ export function DialerScreen() {
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <ScreenTitle icon={Phone} tone="teal" kicker={`סימולציה · ${voicenter.status().message}`} title="מסך תור החיוג" />
+        <ScreenTitle icon={Phone} tone="teal" kicker={`${voicenter.status().message} · ${vendor}`} title="מסך תור החיוג" />
         <div className="flex items-center gap-3">
           <PhaseTools onFail={gate.fail} />
           <button type="button" className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold" onClick={() => setNow(now === DEMO_NOW_MINUTES ? 19 * 60 : DEMO_NOW_MINUTES)}>

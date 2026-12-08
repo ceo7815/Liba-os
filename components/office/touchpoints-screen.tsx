@@ -66,7 +66,7 @@ export function TouchpointsScreen() {
                   </div>
                 </div>
                 <p className="mt-3 text-sm leading-6">{item.draft}</p>
-                <p className="mt-2 text-xs text-muted-foreground">{decision.reason}</p>
+                <p className="mt-2 text-xs text-muted-foreground">{decision.reason} שליחה אמיתית מחכה גם לנדב וגם לדגל.</p>
                 {decision.ok && item.state === "draft" ? (
                   <button type="button" onClick={() => approve(item)} className="mt-3 h-10 rounded-full bg-[#1d1d1f] px-4 text-sm font-semibold text-white">
                     אשר טיוטה

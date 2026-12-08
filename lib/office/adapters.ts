@@ -104,7 +104,7 @@ export const voicenter: VoicenterAdapter = {
   status: () => ({
     mode: "mock",
     connected: false,
-    message: "ממתין לאישור IP ולקוד API. אין חיוג ואין משיכת הקלטות",
+    message: "ארגז חול. חיוג, סטטוס והקלטה לא יוצאים עד הדגל והקוד",
   }),
   simulate: (outcome) => ({
     connected: false,
