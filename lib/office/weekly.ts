@@ -1,5 +1,6 @@
 import { TARGETS } from "@/lib/office/seed";
 import { FUNNEL } from "@/lib/office/ops";
+import { monthCollection } from "@/lib/office/tieout";
 
 export type WeeklyReport = {
   title: string;
@@ -9,10 +10,10 @@ export type WeeklyReport = {
 
 export function buildWeeklyReport(): WeeklyReport {
   const lines = [
-    `ליבה: גבייה לדוגמה ${nis(TARGETS.liba.collection)} מתוך יעד ${nis(TARGETS.liba.target)}.`,
-    `שמש: גבייה לדוגמה ${nis(TARGETS.shemesh.collection)} מתוך יעד ${nis(TARGETS.shemesh.target)}.`,
+    `ליבה: גבייה ${nis(monthCollection("liba"))} מתוך יעד ${nis(TARGETS.liba.target)}.`,
+    `שמש: גבייה ${nis(monthCollection("shemesh"))} מתוך יעד ${nis(TARGETS.shemesh.target)}.`,
     ...FUNNEL.map((row) => `${row.name}: ${row.dials} חיוגים, ${row.answers} מענים, ${row.sales} מכירות. ${row.stuck}`),
-    "אין עמלת על בדוח הזה.",
+    "הגבייה כאן היא אותה גבייה שבמסך הבית ובמסך האימות.",
   ];
   return {
     title: "דוח שבועי לשי, לנדב ולדורון",

@@ -100,9 +100,9 @@ export type NextAction = {
 };
 
 export const ACTIONS: NextAction[] = [
-  { id: "n1", entity: "liba", repKey: "shalev", customer: "לקוח לדוגמה", idLast4: "1234", action: "להציג את הפער בריסק מול הכיסוי הקיים", due: "2026-12-08" },
-  { id: "n2", entity: "liba", repKey: "yoed", customer: "לקוח לדוגמה ב", idLast4: "5678", action: "לחזור אחרי אין מענה", due: "2026-12-08" },
-  { id: "n3", entity: "shemesh", repKey: "doron", customer: "לקוח לדוגמה ד", idLast4: "4401", action: "לסיים ערכת פדיון ולשלוח לחתימה", due: "2026-12-09" },
+  { id: "n1", entity: "liba", repKey: "shalev", customer: "נועה ברק", idLast4: "1234", action: "להציג את הפער בריסק מול הכיסוי הקיים", due: "2026-12-08" },
+  { id: "n2", entity: "liba", repKey: "yoed", customer: "יוסי חדד", idLast4: "5678", action: "לחזור אחרי אין מענה", due: "2026-12-08" },
+  { id: "n3", entity: "shemesh", repKey: "doron", customer: "דנה לוי", idLast4: "4401", action: "לסיים ערכת פדיון ולשלוח לחתימה", due: "2026-12-09" },
 ];
 
 export function visibleActions(persona: OfficePersona, entity: Entity): NextAction[] {

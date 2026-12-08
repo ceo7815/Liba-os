@@ -8,8 +8,10 @@ import { loadMfaOk } from "@/components/office/session";
 import { CountUp } from "@/components/ui/count-up";
 import { formatIls } from "@/lib/format/numbers";
 import { voicenter, VSIGN_LIMIT, VSIGN_USED } from "@/lib/office/adapters";
+import { buildMonthReport, presentReport } from "@/lib/office/commission";
 import { can, personaById } from "@/lib/office/roles";
-import { balanceBucket, isOpenBalance, TARGETS } from "@/lib/office/seed";
+import { balanceBucket, isOpenBalance, SOURCE_ROWS, TARGETS } from "@/lib/office/seed";
+import { bookedFromLines, collectionTarget, monthCollection, TIE_MONTH } from "@/lib/office/tieout";
 import { visibleBalances } from "@/lib/office/visibility";
 import type { Entity } from "@/lib/office/types";
 import { useEffect, useState } from "react";
@@ -20,8 +22,37 @@ export function HomeScreen() {
   const entity: Entity = params.get("entity") === "shemesh" ? "shemesh" : "liba";
   const query = params.toString();
   const href = (path: string) => (query ? `${path}?${query}` : path);
-  const target = TARGETS[entity];
-  const ratio = Math.min(100, Math.round((target.collection / target.target) * 100));
+  const companyCollection = monthCollection(entity, TIE_MONTH);
+  const ownCollection = bookedFromLines(presentReport(buildMonthReport(SOURCE_ROWS, entity, TIE_MONTH), persona).lines);
+  const collection = can(persona, "see_company_profit") ? companyCollection : ownCollection;
+  const target = collectionTarget(entity);
+  const ratio = target > 0 ? Math.min(100, Math.round((collection / target) * 100)) : 0;
+  const quick = persona.id === "shai"
+    ? [
+        { path: "/office/commissions", label: "לאשר את דצמבר" },
+        { path: "/office/touchpoints", label: "לאשר הודעות" },
+        { path: "/office/sumit", label: "חבילה לרואה החשבון" },
+      ]
+    : persona.id === "nadav"
+      ? [
+          { path: "/office/commissions", label: "לאשר את דצמבר" },
+          { path: "/office/sumit", label: "חבילה לרואה החשבון" },
+        ]
+      : persona.role === "team_lead"
+        ? [
+            { path: "/office/commissions", label: "העמלה ועמלת העל" },
+            { path: "/office/dialer", label: "תור הצוות" },
+          ]
+        : persona.role === "controller"
+          ? [
+              { path: "/office/collections", label: "דוח יתרות" },
+              { path: "/office/sumit", label: "מה יקבל הרואה חשבון" },
+            ]
+          : [
+              { path: "/office/sales", label: "דף המכירה" },
+              { path: "/office/dialer", label: "תור החיוג" },
+              { path: "/office/commissions", label: "העמלה שלי" },
+            ];
   const openOver = visibleBalances(persona, entity).filter(
     (row) => isOpenBalance(row) && balanceBucket(row.openedOn) === "over",
   ).length;
@@ -36,26 +67,32 @@ export function HomeScreen() {
     <>
       <section className="kpi-hero kpi-cube enter grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
         <div>
-          <p className="text-[11px] font-semibold">גבייה החודש מול היעד</p>
+          <p className="text-[11px] font-semibold">{can(persona, "see_company_profit") ? "גבייה החודש מול היעד" : "הגבייה שלי החודש"}</p>
           <p className="mt-2 text-4xl">
-            <CountUp value={target.collection} text={formatIls} />
+            <CountUp value={collection} text={formatIls} />
           </p>
-          <p className="mt-2 text-sm">מתוך יעד {formatIls(target.target)} · {entity === "liba" ? "ליבה" : "שמש"}</p>
-          <div
-            className="mt-4 h-2 overflow-hidden rounded-full bg-black/10"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={ratio}
-            aria-label="גבייה החודש מול היעד"
-          >
-            <div className="h-full rounded-full bg-[#1a1204]" style={{ width: `${ratio}%` }} />
-          </div>
+          <p className="mt-2 text-sm">
+            {can(persona, "see_company_profit")
+              ? `מתוך יעד ${formatIls(target)} · אותו מספר במסך האימות ובדוח של יום ראשון`
+              : "רק העסקאות שלך. גביית החברה לא מוצגת כאן."}
+          </p>
+          {can(persona, "see_company_profit") ? (
+            <div
+              className="mt-4 h-2 overflow-hidden rounded-full bg-black/10"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={ratio}
+              aria-label="גבייה החודש מול היעד"
+            >
+              <div className="h-full rounded-full bg-[#1a1204]" style={{ width: `${ratio}%` }} />
+            </div>
+          ) : null}
         </div>
         <div>
           <p className="text-[11px] font-semibold">רווח נקי של החודש</p>
           <p className="mt-2 text-4xl">
-            <CountUp value={can(persona, "see_company_profit") ? target.profit : 0} text={formatIls} />
+            <CountUp value={can(persona, "see_company_profit") ? TARGETS[entity].profit : 0} text={formatIls} />
           </p>
           <p className="mt-2 text-sm">
             {can(persona, "see_company_profit")
@@ -64,6 +101,14 @@ export function HomeScreen() {
           </p>
         </div>
       </section>
+
+      <div className="flex flex-wrap gap-2">
+        {quick.map((item) => (
+          <Link key={item.path} href={href(item.path)} className="inline-flex h-11 items-center rounded-full bg-[#1d1d1f] px-4 text-sm font-semibold text-white">
+            {item.label}
+          </Link>
+        ))}
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Link href={href("/office/commissions")} className="block">

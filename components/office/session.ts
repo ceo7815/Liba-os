@@ -7,6 +7,8 @@ import type { LockState } from "@/lib/office/commission";
 const AUDIT_KEY = "office-audit-v1";
 const LOCK_KEY = "office-lock-v1";
 const MFA_KEY = "office-mfa-v1";
+const MONTH_KEY = "office-month-v1";
+const ENTITY_KEY = "office-entity-v1";
 
 export function loadExtraAudit(): AuditEvent[] {
   if (typeof window === "undefined") return [];
@@ -60,4 +62,24 @@ export function loadMfaOk(): boolean {
 
 export function saveMfaOk() {
   sessionStorage.setItem(MFA_KEY, "1");
+}
+
+export function loadMonth(): string {
+  if (typeof window === "undefined") return "2026-12";
+  const saved = sessionStorage.getItem(MONTH_KEY);
+  return saved === "2026-11" || saved === "2026-12" ? saved : "2026-12";
+}
+
+export function saveMonth(month: string) {
+  sessionStorage.setItem(MONTH_KEY, month);
+}
+
+export function loadEntity(personaId: string): "liba" | "shemesh" | null {
+  if (typeof window === "undefined") return null;
+  const saved = sessionStorage.getItem(`${ENTITY_KEY}:${personaId}`);
+  return saved === "shemesh" || saved === "liba" ? saved : null;
+}
+
+export function saveEntity(personaId: string, entity: "liba" | "shemesh") {
+  sessionStorage.setItem(`${ENTITY_KEY}:${personaId}`, entity);
 }

@@ -14,6 +14,7 @@ import {
 import { formatIls } from "@/lib/format/numbers";
 import { maskId } from "@/lib/office/mask";
 import { personaById } from "@/lib/office/roles";
+import { monthCollection } from "@/lib/office/tieout";
 import { canSeePackages, visibleFees } from "@/lib/office/visibility";
 import { PACKAGES, approvePackage, preparePackage, type SumitPackage } from "@/lib/office/sumit";
 import type { Entity } from "@/lib/office/types";
@@ -57,6 +58,11 @@ export function SumitScreen() {
       <DataGate phase={gate.phase} onRetry={gate.retry} empty={!finance && fees.length === 0} emptyTitle="אין חבילות לתפקיד הזה">
         {finance ? (
           <div className="grid gap-3">
+            <Glass>
+              <h2 className="font-semibold">מה הרואה חשבון יקבל</h2>
+              <p className="mt-2 text-sm text-muted-foreground">אותה גבייה שבבית ובדוח של יום ראשון. אין שליחה מכאן.</p>
+              <p className="mt-2 text-sm">ליבה {formatIls(monthCollection("liba"))} · שמש {formatIls(monthCollection("shemesh"))}</p>
+            </Glass>
             {rows.map((pkg) => (
               <Glass key={pkg.id}>
                 <div className="flex flex-wrap items-center justify-between gap-2">

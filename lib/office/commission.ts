@@ -358,3 +358,9 @@ export function applyApproval(state: LockState, who: "shai" | "nadav"): LockStat
   const next = { ...state, [who]: true };
   return { ...next, locked: next.shai && next.nadav };
 }
+
+/** One approver can take back their own approval until the month is locked. */
+export function withdrawApproval(state: LockState, who: "shai" | "nadav"): LockState {
+  if (state.locked) return state;
+  return { ...state, [who]: false, locked: false };
+}

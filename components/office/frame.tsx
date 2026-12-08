@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { Aurora } from "@/components/brand/aurora";
 import { LogoBadge } from "@/components/brand/logo-badge";
-import { recordOfficeView } from "@/components/office/session";
+import { loadEntity, recordOfficeView, saveEntity } from "@/components/office/session";
 import { can, isKnownPersona, PERSONAS, personaById, type OfficePersonaId } from "@/lib/office/roles";
 import type { Entity } from "@/lib/office/types";
 import type { Profile } from "@/lib/types";
@@ -52,10 +52,6 @@ const NAV = [
   { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false, group: "מערכת" },
 ] as const;
 
-function parseEntity(value: string | null): Entity {
-  return value === "shemesh" ? "shemesh" : "liba";
-}
-
 export function OfficeFrame({
   demo,
   children,
@@ -70,7 +66,12 @@ export function OfficeFrame({
   const rawPersona = params.get("as") as OfficePersonaId | null;
   const persona = personaById(rawPersona);
   const personaKnown = isKnownPersona(rawPersona);
-  const entity = parseEntity(params.get("entity"));
+  const explicitEntity = params.get("entity");
+  const [rememberedEntity, setRememberedEntity] = useState<Entity | null>(null);
+  const entity: Entity =
+    explicitEntity === "shemesh" || explicitEntity === "liba"
+      ? explicitEntity
+      : rememberedEntity ?? (persona.role === "team_lead" ? "shemesh" : "liba");
   const query = params.toString();
 
   const links = useMemo(
@@ -91,6 +92,14 @@ export function OfficeFrame({
       retentionUntil: "2033-12-08",
     });
   }, [pathname, persona.id, persona.name, persona.roleLabel, entity]);
+
+  useEffect(() => {
+    if (explicitEntity === "shemesh" || explicitEntity === "liba") {
+      saveEntity(persona.id, explicitEntity);
+      return;
+    }
+    setRememberedEntity(loadEntity(persona.id));
+  }, [explicitEntity, persona.id]);
 
   function pushQuery(next: { as?: string; entity?: Entity }) {
     const q = new URLSearchParams(params.toString());
@@ -177,12 +186,12 @@ export function OfficeFrame({
             </p>
           ) : null}
         </header>
-        <main id="office-main" className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-24 pt-1 sm:px-6 lg:px-8 lg:pb-10">
+        <main id="office-main" className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-6 pt-1 sm:px-6 lg:px-8 lg:pb-10">
           <div key={`${pathname}-${persona.id}-${entity}`} className="enter mx-auto flex w-full max-w-6xl flex-col gap-4">
             {children}
           </div>
         </main>
-        <nav className="fixed inset-x-0 bottom-0 z-30 overflow-x-auto border-t border-black/5 bg-white/90 px-2 py-2 backdrop-blur-xl print:hidden lg:hidden">
+        <nav className="z-30 shrink-0 overflow-x-auto border-t border-black/5 bg-white/90 px-2 py-2 backdrop-blur-xl print:hidden lg:hidden">
           <ul className="flex min-w-max gap-1 text-[11px] font-medium">
             {links.map((item) => {
               const Icon = item.icon;

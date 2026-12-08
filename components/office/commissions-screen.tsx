@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Glass, Pill } from "@/components/office/chrome";
-import { loadLock, saveLock } from "@/components/office/session";
+import { loadLock, loadMonth, saveLock, saveMonth } from "@/components/office/session";
 import {
   Dialog,
   DialogContent,
@@ -17,12 +17,14 @@ import {
   applyApproval,
   buildMonthReport,
   presentReport,
+  withdrawApproval,
   progressFor,
   type LockState,
 } from "@/lib/office/commission";
 import { maskId } from "@/lib/office/mask";
 import { personaById, can } from "@/lib/office/roles";
 import { REP_LABEL, SOURCE_ROWS } from "@/lib/office/seed";
+import { bookedFromLines, monthCollection } from "@/lib/office/tieout";
 import type { Entity } from "@/lib/office/types";
 
 const MONTHS = ["2026-12", "2026-11"];
@@ -43,6 +45,7 @@ export function CommissionsScreen() {
 
   function openMonth(next: string) {
     setMonth(next);
+    saveMonth(next);
     setLock(loadLock(entity, next));
   }
 
@@ -56,8 +59,10 @@ export function CommissionsScreen() {
   const who = persona.id === "nadav" ? "nadav" : persona.id === "shai" ? "shai" : null;
 
   useEffect(() => {
-    setLock(loadLock(entity, month));
-  }, [entity, month]);
+    const saved = loadMonth();
+    setMonth(saved);
+    setLock(loadLock(entity, saved));
+  }, [entity]);
 
   return (
     <>
@@ -118,6 +123,9 @@ export function CommissionsScreen() {
           <p className="mt-2 text-lg font-semibold">{lock.locked ? "נעול" : "פתוח"}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             שי {lock.shai ? "אישר" : "טרם"} · נדב {lock.nadav ? "אישר" : "טרם"}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            גבייה בחודש {formatIls(can(persona, "see_all_rows") ? monthCollection(entity, month) : bookedFromLines(report.lines))}
           </p>
         </Glass>
       </div>
@@ -215,12 +223,25 @@ export function CommissionsScreen() {
           type="button"
           disabled={lock.locked || lock[who]}
           onClick={() => setConfirm(who)}
-          className="h-11 rounded-full bg-[#1d1d1f] px-5 text-sm font-semibold text-white disabled:opacity-40"
+          className="h-11 scroll-mb-28 rounded-full bg-[#1d1d1f] px-5 text-sm font-semibold text-white disabled:opacity-40"
         >
           {lock.locked ? "החודש נעול" : who === "shai" ? "אישור שי" : "אישור נדב"}
         </button>
       ) : persona.role === "controller" ? (
         <p className="text-sm text-muted-foreground">רעות רואה את החודש ומבקרת. הנעילה עצמה היא של שי ושל נדב.</p>
+      ) : null}
+      {who && lock[who] && !lock.locked ? (
+        <button
+          type="button"
+          className="h-11 rounded-full bg-white px-5 text-sm font-semibold"
+          onClick={() => {
+            const next = withdrawApproval(lock, who);
+            setLock(next);
+            saveLock(entity, month, next);
+          }}
+        >
+          בטל את האישור שלי
+        </button>
       ) : null}
 
       <Dialog open={confirm != null} onOpenChange={(open) => !open && setConfirm(null)}>
@@ -228,7 +249,7 @@ export function CommissionsScreen() {
           <DialogHeader>
             <DialogTitle>לאשר את דוח {month}?</DialogTitle>
             <DialogDescription>
-              אחרי ששי ונדב מאשרים שניהם, הסכומים ננעלים. בהדגמה הנעילה נשמרת בדפדפן הזה בלבד.
+              אחרי ששי ונדב מאשרים שניהם, אי אפשר לפתוח את החודש. עד אז כל אחד יכול לבטל רק את האישור שלו. בהדגמה זה נשמר בדפדפן הזה בלבד.
             </DialogDescription>
           </DialogHeader>
           <button type="button" onClick={() => confirm && approve(confirm)} className="h-11 rounded-full bg-[#1d1d1f] text-sm font-semibold text-white">
