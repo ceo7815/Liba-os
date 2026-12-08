@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { fieldClass, Field, Glass, Pill } from "@/components/office/chrome";
+import { Receipt } from "lucide-react";
+import { fieldClass, Field, Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import {
   Dialog,
   DialogContent,
@@ -81,9 +82,7 @@ export function RedemptionsScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">מסלול בלי הצעת מחיר</p>
-        <h1 className="mt-1 text-2xl font-semibold">טופס תפעול חדש שמש</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{card.message}. בחתימה אין אמצעי תשלום.</p>
+        <ScreenTitle icon={Receipt} tone="coral" kicker="מסלול בלי הצעת מחיר" title="טופס תפעול חדש שמש" detail={`${card.message}. בחתימה אין אמצעי תשלום.`} />
       </header>
       <Glass className="flex flex-wrap gap-2">
         {SIGN_FLOW.map((item) => (

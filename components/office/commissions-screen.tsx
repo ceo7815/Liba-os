@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Glass, Pill } from "@/components/office/chrome";
+import { Scale } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { loadLock, loadMonth, saveLock, saveMonth } from "@/components/office/session";
 import {
   Dialog,
@@ -67,12 +68,11 @@ export function CommissionsScreen() {
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">אימות מול שורות מקור</p>
-          <h1 className="mt-1 text-2xl font-semibold">
-            {can(persona, "see_all_rows") ? "מסך אימות" : "מסך עמלות"} · עמלות {entity === "liba" ? "ליבה" : "שמש"}
-          </h1>
-        </div>
+        <ScreenTitle
+          icon={Scale}
+          kicker="אימות מול שורות מקור"
+          title={`${can(persona, "see_all_rows") ? "מסך אימות" : "מסך עמלות"} · עמלות ${entity === "liba" ? "ליבה" : "שמש"}`}
+        />
         <div className="flex gap-2">
           {MONTHS.map((item) => (
             <button
@@ -80,7 +80,7 @@ export function CommissionsScreen() {
               type="button"
               aria-pressed={month === item}
               onClick={() => openMonth(item)}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${month === item ? "bg-[#1d1d1f] text-white" : "bg-white/80"}`}
+              className={`tab-key rounded-full px-3 py-1.5 text-sm font-semibold ${month === item ? "bg-[#1d1d1f] text-white" : "bg-white/80"}`}
             >
               {item === "2026-12" ? "דצמבר 2026" : "נובמבר 2026"}
             </button>

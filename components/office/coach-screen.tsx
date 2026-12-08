@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Glass, Pill } from "@/components/office/chrome";
+import { Sparkles } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { DataGate, PhaseTools, useDemoPhase } from "@/components/office/states";
 import { coachProvider, listCoachProviders, type CoachNote } from "@/lib/office/coach";
 import { personaById } from "@/lib/office/roles";
@@ -24,13 +25,7 @@ export function CoachScreen() {
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">ספק מתחלף · בלי מפתח ובלי רשת</p>
-          <h1 className="mt-1 text-2xl font-semibold">מאמן ועוזר</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            {persona.name} רואה טיוטת אימון על לקוח לדוגמה. אין הקלטה ואין תמלול אמיתי.
-          </p>
-        </div>
+        <ScreenTitle icon={Sparkles} kicker="ספק מתחלף · בלי מפתח ובלי רשת" title="מאמן ועוזר" detail={`${persona.name} רואה טיוטת אימון על לקוח לדוגמה. אין הקלטה ואין תמלול אמיתי.`} />
         <PhaseTools onFail={gate.fail} />
       </header>
       <DataGate phase={gate.phase} onRetry={gate.retry} empty={!provider} emptyTitle="אין ספק מחובר">

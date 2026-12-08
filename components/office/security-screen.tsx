@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Glass, Pill } from "@/components/office/chrome";
+import { LockKeyhole } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { loadMfaOk, saveMfaOk } from "@/components/office/session";
 import { DEMO_TOTP_SECRET, totp, totpMatches } from "@/lib/office/mfa";
 import {
@@ -50,8 +51,7 @@ export function SecurityScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">סעיף 3 באפיון</p>
-        <h1 className="mt-1 text-2xl font-semibold">כניסה דו־שלבית</h1>
+        <ScreenTitle icon={LockKeyhole} tone="violet" kicker="סעיף 3 באפיון" title="כניסה דו־שלבית" />
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           האלגוריתם כאן הוא TOTP אמיתי. ערוץ ה־SMS הקיים לא נקרא, וההתחברות הרגילה של ליבה OS לא נחסמה.
         </p>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Glass, Pill } from "@/components/office/chrome";
+import { Users } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { can, PERSONAS, type OfficeCapability, type OfficePersona } from "@/lib/office/roles";
 
 const ROWS: { id: OfficeCapability; label: string }[] = [
@@ -22,8 +23,7 @@ export function RolesScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">סעיף 2 באפיון</p>
-        <h1 className="mt-1 text-2xl font-semibold">משתמשים והרשאות</h1>
+        <ScreenTitle icon={Users} tone="violet" kicker="סעיף 2 באפיון" title="משתמשים והרשאות" />
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           שי, נדב ורעות רואים את שתי הישויות. דורון רואה את עמלת העל שלו. נציג רואה רק את השורות שלו, ועמלת העל לא מגיעה למסך שלו.
         </p>

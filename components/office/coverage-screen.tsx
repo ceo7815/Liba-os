@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Glass, Pill } from "@/components/office/chrome";
+import { Shield } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { DataGate, PhaseTools, useDemoPhase } from "@/components/office/states";
 import { formatIls } from "@/lib/format/numbers";
 import { harHabituah } from "@/lib/office/adapters";
@@ -33,10 +34,7 @@ export function CoverageScreen() {
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">{viaAdapter.message}</p>
-          <h1 className="mt-1 text-2xl font-semibold">כיסוי קיים · {maskId(book.idLast4)}</h1>
-        </div>
+        <ScreenTitle icon={Shield} tone="violet" kicker={viaAdapter.message} title={`כיסוי קיים · ${maskId(book.idLast4)}`} />
         <div className="flex items-center gap-3">
           <PhaseTools onFail={gate.fail} />
           <button type="button" className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold" onClick={() => setAuthorized((value) => !value)}>

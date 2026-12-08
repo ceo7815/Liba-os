@@ -1,7 +1,9 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Glass, Pill } from "@/components/office/chrome";
+import { WalletCards } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
+import { CountUp } from "@/components/ui/count-up";
 import { formatIls } from "@/lib/format/numbers";
 import { maskId } from "@/lib/office/mask";
 import { personaById } from "@/lib/office/roles";
@@ -27,8 +29,7 @@ export function CollectionsScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">סעיף 5</p>
-        <h1 className="mt-1 text-2xl font-semibold">דוח יתרות {entity === "liba" ? "ליבה" : "שמש"}</h1>
+        <ScreenTitle icon={WalletCards} tone="coral" kicker="סעיף 5" title={`דוח יתרות ${entity === "liba" ? "ליבה" : "שמש"}`} />
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           שורה שסומנה שולם והסכום לא תואם נשארת לבדיקה ולא נסגרת. הייבוא כאן הוא דוגמה, בלי לגעת במפרשרי האקסל הקיימים.
         </p>
@@ -47,7 +48,7 @@ function Bucket({ title, rows, tone }: { title: string; rows: BalanceRow[]; tone
     <Glass>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <Pill tone={tone}>{formatIls(total)} פתוח</Pill>
+        <Pill tone={tone}><CountUp value={total} text={formatIls} /> פתוח</Pill>
       </div>
       <ul className="mt-4 space-y-3">
         {rows.length === 0 ? <li className="text-sm text-muted-foreground">אין יתרה פתוחה.</li> : null}

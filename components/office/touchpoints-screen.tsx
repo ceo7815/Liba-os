@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Glass, Pill } from "@/components/office/chrome";
+import { MessageCircle } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { DataGate, PhaseTools, useDemoPhase } from "@/components/office/states";
 import { maskId } from "@/lib/office/mask";
 import { personaById } from "@/lib/office/roles";
@@ -37,10 +38,7 @@ export function TouchpointsScreen() {
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">טיוטה בלבד · אין וואטסאפ ואין SMS</p>
-          <h1 className="mt-1 text-2xl font-semibold">נקודות מגע</h1>
-        </div>
+        <ScreenTitle icon={MessageCircle} tone="teal" kicker="טיוטה בלבד · אין וואטסאפ ואין SMS" title="נקודות מגע" />
         <PhaseTools onFail={gate.fail} />
       </header>
       <DataGate phase={gate.phase} onRetry={gate.retry} empty={rows.length === 0} emptyTitle="אין נקודות מגע להצגה">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Glass, Pill } from "@/components/office/chrome";
+import { ClipboardCheck, Phone, Shield, Users } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { maskId } from "@/lib/office/mask";
 import {
   BACKUPS,
@@ -32,8 +33,7 @@ export function TeamScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">תדריך בוקר · בלי עמלת על</p>
-        <h1 className="mt-1 text-2xl font-semibold">הצוות היום</h1>
+        <ScreenTitle icon={Users} kicker="תדריך בוקר · בלי עמלת על" title="הצוות היום" />
       </header>
       <Glass>
         <h2 className="font-semibold">מה לעשות היום</h2>
@@ -68,8 +68,7 @@ export function NumbersScreen({ live }: { live: LiveOfficeSlice | null }) {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">המספר שייך לחברה</p>
-        <h1 className="mt-1 text-2xl font-semibold">מספרים עסקיים</h1>
+        <ScreenTitle icon={Phone} tone="teal" kicker="המספר שייך לחברה" title="מספרים עסקיים" />
       </header>
       {live ? (
         <Glass>
@@ -103,8 +102,7 @@ export function ActionsScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">הפעולה הבאה · טיוטת השוואה, לא קובץ של הדס</p>
-        <h1 className="mt-1 text-2xl font-semibold">תור פעולה</h1>
+        <ScreenTitle icon={ClipboardCheck} tone="violet" kicker="הפעולה הבאה · טיוטת השוואה, לא קובץ של הדס" title="תור פעולה" />
       </header>
       {rows.length === 0 ? (
         <Glass><h2 className="font-semibold">אין פעולות בישות הזו</h2></Glass>
@@ -132,8 +130,7 @@ export function LeadsScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">מקור על כל ליד · חלוקה לפי קיבולת</p>
-        <h1 className="mt-1 text-2xl font-semibold">מקורות ליד</h1>
+        <ScreenTitle icon={Users} tone="teal" kicker="מקור על כל ליד · חלוקה לפי קיבולת" title="מקורות ליד" />
       </header>
       {sources.length === 0 ? <Glass><p>אין מקורות בישות הזו.</p></Glass> : null}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -160,8 +157,7 @@ export function BackupScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">שמירה לשבע שנים · אין מחיקה מהמסך</p>
-        <h1 className="mt-1 text-2xl font-semibold">גיבוי</h1>
+        <ScreenTitle icon={Shield} tone="green" kicker="שמירה לשבע שנים · אין מחיקה מהמסך" title="גיבוי" />
       </header>
       <ul className="grid gap-3">
         {BACKUPS.map((point) => (

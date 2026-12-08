@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { fieldClass, Field, Glass, Pill } from "@/components/office/chrome";
+import { ClipboardCheck } from "lucide-react";
+import { fieldClass, Field, Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import {
   Dialog,
   DialogContent,
@@ -156,9 +157,7 @@ export function SalesScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">טופס תפעול בשיחה</p>
-        <h1 className="mt-1 text-2xl font-semibold">דף המכירה</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{card.message}</p>
+        <ScreenTitle icon={ClipboardCheck} kicker="טופס תפעול בשיחה" title="דף המכירה" detail={card.message} />
         <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="עמודי הטופס">
           {([
             [1, "1. פרטי לקוח"],
@@ -171,7 +170,7 @@ export function SalesScreen() {
               type="button"
               role="tab"
               aria-selected={page === id}
-              className={`h-10 rounded-full px-4 text-sm font-semibold ${page === id ? "bg-[#1d1d1f] text-white" : "bg-white"}`}
+              className={`tab-key h-10 rounded-full px-4 text-sm font-semibold ${page === id ? "bg-[#1d1d1f] text-white" : "bg-white"}`}
               onClick={() => {
                 if (id > page && checks.some((item) => !item.ok)) return;
                 setPage(id);
@@ -195,7 +194,7 @@ export function SalesScreen() {
         )}
       </header>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid gap-4">
+        <div key={page} className="view-swap grid gap-4">
           {page === 1 ? <Glass>
             <h2 className="font-semibold">1. פרטי לקוח</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">

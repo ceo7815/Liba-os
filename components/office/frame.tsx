@@ -169,7 +169,7 @@ export function OfficeFrame({
             התפקיד שבכתובת לא קיים. מוצג מסך של נציג, בלי הרשאות ניהול.
           </p>
         ) : null}
-        <header className="flex items-center justify-between gap-3 px-4 py-3 lg:px-8">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-8">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">
               {entity === "liba" ? "ליבה" : "שמש"} · {persona.roleLabel}

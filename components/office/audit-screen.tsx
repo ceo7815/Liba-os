@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Glass, Pill } from "@/components/office/chrome";
+import { ShieldCheck } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { loadExtraAudit } from "@/components/office/session";
 import { can, personaById } from "@/lib/office/roles";
 import { SEED_AUDIT, type AuditEvent } from "@/lib/office/seed";
@@ -43,8 +44,7 @@ export function AuditScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">נשמר שבע שנים</p>
-        <h1 className="mt-1 text-2xl font-semibold">יומן ביקורת</h1>
+        <ScreenTitle icon={ShieldCheck} tone="violet" kicker="נשמר שבע שנים" title="יומן ביקורת" />
         <p className="mt-2 text-sm text-muted-foreground">כל כניסה למסך במודול נרשמת. בהדגמה זה נשמר בדפדפן, לא במסד.</p>
       </header>
       <div className="grid gap-3">

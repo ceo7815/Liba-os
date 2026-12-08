@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { fieldClass, Glass } from "@/components/office/chrome";
+import { Scale } from "lucide-react";
+import { fieldClass, Glass, ScreenTitle } from "@/components/office/chrome";
+import { formatIls } from "@/lib/format/numbers";
 import { personaById } from "@/lib/office/roles";
 import {
   loadTariffBook,
@@ -45,8 +47,7 @@ export function TariffScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">תעריפון מהיר</p>
-        <h1 className="mt-1 text-2xl font-semibold">השוואת חברות</h1>
+        <ScreenTitle icon={Scale} kicker="תעריפון מהיר" title="השוואת חברות" />
         <p className="mt-2 text-sm text-muted-foreground">
           גרסה {book.version}, בתוקף עד {book.validUntil}. {book.source}.
           {book.edited ? " הטיוטה נשמרת רק בדפדפן הזה." : " תא ריק הוא תא שלא נקרא."}
@@ -86,9 +87,9 @@ export function TariffScreen() {
                               onChange={(event) => setCell(row.id, column.id, event.target.value)}
                             />
                           ) : (
-                            <span>{value == null ? NEEDS_TARIFF : value}</span>
+                            <span>{value == null ? NEEDS_TARIFF : formatIls(value)}</span>
                           )}
-                          {value == null ? <span className="mt-1 block text-[11px] text-muted-foreground">{NEEDS_TARIFF}</span> : <span className="sr-only">{value}</span>}
+                          {value == null ? <span className="mt-1 block text-[11px] text-muted-foreground">{NEEDS_TARIFF}</span> : <span className="sr-only">{formatIls(value)}</span>}
                         </td>
                       );
                     })}

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Glass, Pill } from "@/components/office/chrome";
+import { Send } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { DataGate, PhaseTools, useDemoPhase } from "@/components/office/states";
 import {
   Dialog,
@@ -50,8 +51,7 @@ export function SumitScreen() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">ריווחית, Grow ו־SUMIT · מתאם מדומה</p>
-          <h1 className="mt-1 text-2xl font-semibold">חבילות וגביית שכר טרחה</h1>
+          <ScreenTitle icon={Send} tone="green" kicker="ריווחית, Grow ו־SUMIT · מתאם מדומה" title="חבילות וגביית שכר טרחה" />
         </div>
         <PhaseTools onFail={gate.fail} />
       </header>

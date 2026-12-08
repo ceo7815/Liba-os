@@ -24,6 +24,31 @@ export function IconBadge({
   );
 }
 
+export function ScreenTitle({
+  icon,
+  tone = "sun",
+  kicker,
+  title,
+  detail,
+}: {
+  icon: LucideIcon;
+  tone?: "sun" | "teal" | "violet" | "green" | "coral";
+  kicker?: string;
+  title: React.ReactNode;
+  detail?: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 items-start gap-3">
+      <IconBadge icon={icon} tone={tone} />
+      <div className="min-w-0">
+        {kicker ? <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">{kicker}</p> : null}
+        <h1 className="mt-1 text-[1.65rem] font-semibold leading-tight tracking-tight sm:text-2xl">{title}</h1>
+        {detail ? <div className="mt-2 max-w-2xl text-sm text-muted-foreground">{detail}</div> : null}
+      </div>
+    </div>
+  );
+}
+
 export function Glass({
   children,
   className,

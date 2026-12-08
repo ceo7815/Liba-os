@@ -1,6 +1,7 @@
 "use client";
 
-import { Glass, Pill } from "@/components/office/chrome";
+import { CalendarDays, Send, WalletCards } from "lucide-react";
+import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { formatIls } from "@/lib/format/numbers";
 import { costFromPayrollRow, SAMPLE_PAYROLL_ROWS } from "@/lib/office/employer-cost";
 import { HOLIDAYS, HOLIDAY_APPROVAL } from "@/lib/office/holidays";
@@ -11,8 +12,7 @@ export function WeeklyScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">יום ראשון 08:00 · אין שליחה</p>
-        <h1 className="mt-1 text-2xl font-semibold">דוח שבועי</h1>
+        <ScreenTitle icon={Send} kicker="יום ראשון 08:00 · אין שליחה" title="דוח שבועי" />
       </header>
       <Glass>
         <Pill tone="warn">הכפתור לא קיים. המייל לא יוצא.</Pill>
@@ -27,8 +27,7 @@ export function CostsScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">קריאה מפלט שכר · המנוע לא רץ ולא השתנה</p>
-        <h1 className="mt-1 text-2xl font-semibold">עלות מעביד</h1>
+        <ScreenTitle icon={WalletCards} tone="green" kicker="קריאה מפלט שכר · המנוע לא רץ ולא השתנה" title="עלות מעביד" />
       </header>
       <div className="grid gap-3">
         {lines.map((line) => (
@@ -57,8 +56,7 @@ export function HolidayScreen() {
   return (
     <>
       <header>
-        <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">{HOLIDAY_APPROVAL}</p>
-        <h1 className="mt-1 text-2xl font-semibold">לוח חגים</h1>
+        <ScreenTitle icon={CalendarDays} tone="coral" kicker={HOLIDAY_APPROVAL} title="לוח חגים" />
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">ימים טובים בישראל לשנים 2026 ו־2027, מלוח עברי. החסימה בחייגן ובנקודות המגע פעילה, ומסומנת כממתינה לאישור שי.</p>
       </header>
       <ul className="grid gap-2">

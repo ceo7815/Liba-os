@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Glass } from "@/components/office/chrome";
+import { Inbox } from "lucide-react";
+import { Glass, IconBadge } from "@/components/office/chrome";
 
 export type Phase = "loading" | "ready" | "error";
 
@@ -68,7 +69,8 @@ export function DataGate({
   if (empty) {
     return (
       <Glass>
-        <h2 className="text-lg font-semibold">{emptyTitle || "אין נתונים"}</h2>
+        <IconBadge icon={Inbox} tone="sun" />
+        <h2 className="mt-4 text-lg font-semibold">{emptyTitle || "אין נתונים"}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{emptyDetail || "אין שורות להצגה בתפקיד ובישות האלה."}</p>
       </Glass>
     );
