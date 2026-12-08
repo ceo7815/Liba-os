@@ -5,6 +5,7 @@ export type OfficeRole = "principal" | "partner" | "controller" | "team_lead" | 
 export type OfficeCapability =
   | "audit"
   | "approve_lock"
+  | "approve_outbound"
   | "see_all_rows"
   | "see_override"
   | "see_company_profit"
@@ -78,6 +79,7 @@ const CAPABILITIES: Record<OfficeRole, OfficeCapability[]> = {
   principal: [
     "audit",
     "approve_lock",
+    "approve_outbound",
     "see_all_rows",
     "see_override",
     "see_company_profit",
@@ -111,8 +113,17 @@ const CAPABILITIES: Record<OfficeRole, OfficeCapability[]> = {
   rep: ["switch_entity", "sales", "redemptions", "collections"],
 };
 
+const REP_FALLBACK = PERSONAS.find((persona) => persona.id === "shalev")!;
+
+/** Missing query means the demo opens as Shai. An unknown value does not. */
 export function personaById(id: string | null | undefined): OfficePersona {
-  return PERSONAS.find((persona) => persona.id === id) ?? PERSONAS[0];
+  if (id == null || id === "") return PERSONAS[0];
+  return PERSONAS.find((persona) => persona.id === id) ?? REP_FALLBACK;
+}
+
+export function isKnownPersona(id: string | null | undefined): boolean {
+  if (id == null || id === "") return true;
+  return PERSONAS.some((persona) => persona.id === id);
 }
 
 export function can(persona: OfficePersona, capability: OfficeCapability): boolean {

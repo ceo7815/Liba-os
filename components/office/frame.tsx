@@ -21,7 +21,7 @@ import {
 import { Aurora } from "@/components/brand/aurora";
 import { LogoBadge } from "@/components/brand/logo-badge";
 import { recordOfficeView } from "@/components/office/session";
-import { can, PERSONAS, personaById, type OfficePersonaId } from "@/lib/office/roles";
+import { can, isKnownPersona, PERSONAS, personaById, type OfficePersonaId } from "@/lib/office/roles";
 import type { Entity } from "@/lib/office/types";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -37,6 +37,11 @@ const NAV = [
   { href: "/office/commissions", label: "עמלות", icon: Scale, audit: false, group: "כסף" },
   { href: "/office/collections", label: "יתרות", icon: WalletCards, audit: false, group: "כסף" },
   { href: "/office/sumit", label: "חבילות", icon: Send, audit: false, group: "כסף" },
+  { href: "/office/team", label: "צוות", icon: Users, audit: false, group: "היום" },
+  { href: "/office/numbers", label: "מספרים", icon: Phone, audit: false, group: "היום" },
+  { href: "/office/actions", label: "תור פעולה", icon: ClipboardCheck, audit: false, group: "עבודה" },
+  { href: "/office/leads", label: "לידים", icon: MessageCircle, audit: false, group: "עבודה" },
+  { href: "/office/backup", label: "גיבוי", icon: Shield, audit: false, group: "מערכת" },
   { href: "/office/roles", label: "תפקידים", icon: Users, audit: false, group: "מערכת" },
   { href: "/office/audit", label: "יומן צפייה", icon: ShieldCheck, audit: true, group: "מערכת" },
   { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false, group: "מערכת" },
@@ -57,7 +62,9 @@ export function OfficeFrame({
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
-  const persona = personaById(params.get("as") as OfficePersonaId | null);
+  const rawPersona = params.get("as") as OfficePersonaId | null;
+  const persona = personaById(rawPersona);
+  const personaKnown = isKnownPersona(rawPersona);
   const entity = parseEntity(params.get("entity"));
   const query = params.toString();
 
@@ -117,6 +124,7 @@ export function OfficeFrame({
                         <Link
                           key={item.href}
                           href={href(item.href)}
+                          aria-current={active ? "page" : undefined}
                           className={cn(
                             "flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
                             active ? "nav-live" : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
@@ -139,6 +147,14 @@ export function OfficeFrame({
         </div>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <a href="#office-main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">
+          דלג לתוכן
+        </a>
+        {!personaKnown ? (
+          <p className="mx-4 rounded-2xl bg-[#ffe8ee] px-3 py-2 text-sm text-[#c2263d]" role="alert">
+            התפקיד שבכתובת לא קיים. מוצג מסך של נציג, בלי הרשאות ניהול.
+          </p>
+        ) : null}
         <header className="flex items-center justify-between gap-3 px-4 py-3 lg:px-8">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">
@@ -156,7 +172,7 @@ export function OfficeFrame({
             </p>
           ) : null}
         </header>
-        <main className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-24 pt-1 sm:px-6 lg:px-8 lg:pb-10">
+        <main id="office-main" className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-24 pt-1 sm:px-6 lg:px-8 lg:pb-10">
           <div key={`${pathname}-${persona.id}-${entity}`} className="enter mx-auto flex w-full max-w-6xl flex-col gap-4">
             {children}
           </div>

@@ -5,11 +5,23 @@
 
 English orientation: this is the build plan for the Liba / Shemesh management, commissions, and sales module inside Liba OS. The 15.12 demo runs on fictional seed data. No production Supabase migration is applied, no external system is called, and locked Liba calculation files are not modified.
 
-## סטטוס, 8.12.2026 אחרי הערב
+## סטטוס, 8.12.2026 אחרי סבב 3
 
-הדמו רץ ב־`/office` על נתוני דוגמה. נבנו מסכי התפקידים, היומן, האימות, העמלות, היתרות, המכירה והפדיונות, ואחריהם מסכי המשך על אותם נתונים: חייגן ולוח סטטוס, נקודות מגע, הר הביטוח, מאמן, וחבילות SUMIT עם גביית שכר טרחה. כולם על מתאמים מדומים.
+הדמו רץ ב־`/office`. כיסוי מול שני האפיונים: `docs/shai-project/SPEC_COVERAGE.md`. תסריט: `DEMO.md`. שאלות: `QUESTIONS.md`.
 
-השאלות הפתוחות רוכזו ב־`docs/shai-project/QUESTIONS.md`. תסריט ההדגמה ב־`docs/shai-project/DEMO.md`.
+נוספו מסכי צוות, מספרים עסקיים, תור פעולה, מקורות ליד וגיבוי. תפקיד לא מוכר בכתובת לא הופך לשי. בדיקות RLS רצות על Postgres מקומי בזיכרון, לא על הפרויקט החי. קריאת אמת ומתאמי Voicenter וסורנס קיימים וכבויים.
+
+## מה צריך כדי להדליק מתאם
+
+אף מפתח לא נמצא בקוד. הדגלים כבויים עד שמישהו מגדיר אותם מחוץ לריפו.
+
+| מתאם | דגל | סודות, מחוץ לקוד | אישור |
+|---|---|---|---|
+| קריאת שיחות ו־CDR שכבר ב־Liba OS | `OFFICE_LIVE_READ=1` | `SUPABASE_SERVICE_ROLE_KEY` הקיים, לקריאה בלבד | אין כתיבה. לא מדליקים על הדגמה לשי בלי להחליט |
+| שורות מכירה מהאקסל השמור | אותו דגל | אותו מפתח, קריאה של `sales_excel_workbooks` | לא נוגעים בפרסור |
+| צילום סורנס שכבר נשמר | אותו דגל | קריאה של `lead_control_snapshots` | לא מפעילים סנכרון |
+| חיוג Voicenter | `OFFICE_VOICENTER_DIAL=1` | `VOICENTER_API_CODE` | אישור IP וקוד API מאסף. המסך לא קורא לפונקציה |
+| קריאת מקורות סורנס | `OFFICE_SURENSE_READ=1` | `SURENSE_CLIENT_ID` ו־`SURENSE_CLIENT_SECRET` הקיימים | אישור שי לקריאה נוספת. אין כתיבה |
 
 שתי מיגרציות מחכות לאישור, ולא הוחלו:
 

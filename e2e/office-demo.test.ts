@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { spawn, type ChildProcess } from "node:child_process";
+import test from "node:test";
+import { chromium, type Browser, type Page } from "playwright-core";
+
+const PORT = 3317;
+const BASE = `http://127.0.0.1:${PORT}`;
+const CHROME = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
+
+async function waitForServer(child: ChildProcess): Promise<void> {
+  const started = Date.now();
+  while (Date.now() - started < 90_000) {
+    if (child.exitCode != null) throw new Error("dev server exited");
+    try {
+      const response = await fetch(`${BASE}/office`);
+      if (response.ok) return;
+    } catch {
+      // still booting
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error("dev server did not answer");
+}
+
+async function text(page: Page): Promise<string> {
+  return page.locator("body").innerText();
+}
+
+test("the demo walk keeps override and entities apart", async () => {
+  const child = spawn(
+    "npm",
+    ["run", "dev", "--", "--port", String(PORT)],
+    {
+      env: { ...process.env, OFFICE_LOCAL_DEMO: "1", NEXT_TELEMETRY_DISABLED: "1" },
+      stdio: "ignore",
+    },
+  );
+  let browser: Browser | null = null;
+  try {
+    await waitForServer(child);
+    browser = await chromium.launch({
+      executablePath: CHROME,
+      headless: true,
+      args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+    await page.goto(`${BASE}/office`, { waitUntil: "networkidle" });
+    assert.match(await text(page), /שי בר־און/);
+    assert.match(await text(page), /גבייה החודש/);
+
+    await page.goto(`${BASE}/office/commissions?as=shai&entity=shemesh`, { waitUntil: "networkidle" });
+    const manager = await text(page);
+    assert.match(manager, /1,661/);
+    assert.match(manager, /עמלת על/);
+    assert.doesNotMatch(manager, /דוח ביטוח דוגמה/);
+
+    await page.goto(`${BASE}/office/commissions?as=shalev&entity=shemesh`, { waitUntil: "networkidle" });
+    const rep = await text(page);
+    assert.match(rep, /1,200/);
+    assert.doesNotMatch(rep, /עמלת על/);
+    assert.doesNotMatch(rep, /1,661/);
+    assert.doesNotMatch(rep, /7,500/);
+
+    await page.goto(`${BASE}/office/commissions?as=shai&entity=liba`, { waitUntil: "networkidle" });
+    const liba = await text(page);
+    assert.match(liba, /עמלות ליבה/);
+    assert.doesNotMatch(liba, /דוח פדיונות דוגמה/);
+    assert.doesNotMatch(liba, /1,661/);
+
+    await page.goto(`${BASE}/office/sales?as=shalev&entity=shemesh`, { waitUntil: "networkidle" });
+    assert.match(await text(page), /שייכת לליבה/);
+
+    await page.goto(`${BASE}/office/redemptions?as=shalev&entity=liba`, { waitUntil: "networkidle" });
+    assert.match(await text(page), /שייכים לשמש/);
+
+    await page.goto(`${BASE}/office/audit?as=shalev`, { waitUntil: "networkidle" });
+    assert.match(await text(page), /סגור/);
+
+    await page.goto(`${BASE}/office?as=not-a-person`, { waitUntil: "networkidle" });
+    const unknown = await text(page);
+    assert.match(unknown, /לא קיים/);
+    assert.match(unknown, /שלו צפניה/);
+    assert.match(unknown, /רווח החברה לא מוצג/);
+  } finally {
+    await browser?.close();
+    child.kill("SIGTERM");
+  }
+});

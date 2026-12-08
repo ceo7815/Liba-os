@@ -38,7 +38,7 @@ export function isShabbat(iso: string): boolean {
 export function sendDecision(item: Touchpoint, persona: OfficePersona): { ok: boolean; reason: string } {
   if (isShabbat(item.on)) return { ok: false, reason: "אין שליחה בשבת" };
   if (!item.consent) return { ok: false, reason: "אין הסכמה" };
-  if (!can(persona, "approve_lock") || persona.id !== "shai") {
+  if (!can(persona, "approve_outbound")) {
     return { ok: false, reason: "רק שי מאשר הודעה יוצאת" };
   }
   if (item.state === "blocked") return { ok: false, reason: "הפריט חסום" };

@@ -107,7 +107,7 @@ export function DialerScreen() {
           {queue.map((item) => {
             const action = queueAction(item, now);
             return (
-              <Glass key={item.id} className="flex flex-wrap items-center justify-between gap-3">
+              <Glass key={item.id} className="flex flex-wrap items-center justify-between gap-3 [content-visibility:auto]">
                 <div className="flex items-center gap-3">
                   <IconBadge icon={Phone} tone="teal" />
                   <div>

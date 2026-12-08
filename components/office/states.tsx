@@ -44,7 +44,7 @@ export function DataGate({
   if (phase === "loading") {
     return (
       <Glass>
-        <div className="space-y-3" aria-busy="true" aria-label="טוען">
+        <div className="space-y-3" role="status" aria-busy="true" aria-label="טוען">
           <div className="h-4 w-32 animate-pulse rounded-full bg-black/10" />
           <div className="h-16 animate-pulse rounded-2xl bg-black/5" />
           <div className="h-16 animate-pulse rounded-2xl bg-black/5" />
