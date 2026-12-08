@@ -38,11 +38,56 @@ export type AgentSlot = { insurer: string; agentNumber: string; products: string
 export type OldCoverRow = {
   coverage: string;
   who: string;
+  primary: string;
+  spouse: string;
+  children: string;
   company: string;
   policy: string;
   sum: string;
+  exclusions: string;
   premium: string;
   cancel: boolean;
+};
+export type CompensationRow = { insured: string; critical: string; life: string };
+export type ServiceRiderRow = { name: string; company: string; cost: string };
+export type OverlapRow = {
+  insured: string;
+  coverage: string;
+  firstCompany: string;
+  firstCost: string;
+  secondCompany: string;
+  secondCost: string;
+  sum: string;
+  action: string;
+};
+export const NEW_COVER_KINDS = ["בריאות", "תאונות", "סיעוד", "אחר"] as const;
+export type NewCoverKind = (typeof NEW_COVER_KINDS)[number];
+export type NewCoverRow = {
+  kind: NewCoverKind;
+  insured: string;
+  company: string;
+  sum: string;
+  premium: string;
+  discountPct: string;
+};
+export type CriticalSlot = {
+  company: string;
+  product: string;
+  insured: string;
+  sum: string;
+  premium: string;
+  discountPct: string;
+};
+export type RiskSlot = {
+  company: string;
+  hoshen: boolean;
+  magen: boolean;
+  release: boolean;
+  pledged: "" | "yes" | "no";
+  insured: string;
+  sum: string;
+  premium: string;
+  discountPct: string;
 };
 export type PriceRow = {
   product: string;
@@ -51,6 +96,7 @@ export type PriceRow = {
   before: string;
   discountPct: string;
   years: string;
+  exception: string;
 };
 export type CancelRow = {
   company: string;
@@ -75,6 +121,17 @@ export type SaleFormExtras = {
   harResult: "" | "yes" | "no";
   proactive: "" | "yes" | "no";
   oldCovers: OldCoverRow[];
+  compensation: CompensationRow[];
+  oldRiders: ServiceRiderRow[];
+  overlaps: OverlapRow[];
+  cancelWithoutSimilar: boolean;
+  sellerApproved: boolean;
+  customerApproved: boolean;
+  newCovers: NewCoverRow[];
+  critical: CriticalSlot[];
+  risk: RiskSlot[];
+  newCompensation: CompensationRow[];
+  newRiders: ServiceRiderRow[];
   prices: PriceRow[];
   gradedYears: string[];
   newMonthly: string;
@@ -100,6 +157,8 @@ export const MAX_CHILDREN = 5;
 export const MAX_AGENTS = 3;
 export const DECISION_SLOTS = 6;
 export const GRADED_YEARS = 8;
+export const MAX_CRITICAL = 2;
+export const MAX_RISK = 3;
 
 export function blankInsured(role: InsuredRole): InsuredRow {
   return {
@@ -134,6 +193,32 @@ export function blankLien(): LienRow {
     yearsLeft: "",
     policy: "",
   };
+}
+
+export function blankCritical(): CriticalSlot {
+  return { company: "", product: "", insured: "", sum: "", premium: "", discountPct: "" };
+}
+
+export function blankRisk(): RiskSlot {
+  return {
+    company: "",
+    hoshen: false,
+    magen: false,
+    release: false,
+    pledged: "",
+    insured: "",
+    sum: "",
+    premium: "",
+    discountPct: "",
+  };
+}
+
+export function blankNewCover(kind: NewCoverKind): NewCoverRow {
+  return { kind, insured: "", company: "", sum: "", premium: "", discountPct: "" };
+}
+
+function sameDiscount(left: string, right: string): boolean {
+  return Number(left) === Number(right) && left.trim() !== "" && right.trim() !== "";
 }
 
 export function priceAfter(before: string, discountPct: string): number | null {
@@ -211,6 +296,36 @@ export function formIssues(form: Partial<SaleFormExtras> | undefined): FormIssue
     }
   });
 
+  if (form.cancelWithoutSimilar && (!form.sellerApproved || !form.customerApproved)) {
+    issues.push({ id: "cancel-without", label: "ביטול בלי כיסוי דומה דורש אישור מוכר ואישור לקוח" });
+  }
+
+  const prices = form.prices ?? [];
+  function needsPrice(product: string, company: string, discountPct: string, id: string, label: string) {
+    if (!company.trim()) return;
+    const matched = prices.some(
+      (row) => row.product.trim() === product.trim() && row.company.trim() === company.trim() && sameDiscount(row.discountPct, discountPct),
+    );
+    if (!matched) issues.push({ id, label });
+  }
+  (form.newCovers ?? []).forEach((row, index) => {
+    needsPrice(row.kind, row.company, row.discountPct, `new-cover-${index}`, `${row.kind}: שורת מחיר עם אותו אחוז הנחה`);
+  });
+  const critical = (form.critical ?? []).filter((row) => row.company.trim());
+  if (critical.length > MAX_CRITICAL) issues.push({ id: "critical-cap", label: "מחלות קשות עד שתי חברות" });
+  critical.forEach((row, index) => {
+    if (!row.product.trim()) issues.push({ id: `critical-product-${index}`, label: "מוצר מחלות קשות" });
+    needsPrice(row.product, row.company, row.discountPct, `critical-price-${index}`, "מחלות קשות: שורת מחיר עם אותו אחוז הנחה");
+  });
+  const risk = (form.risk ?? []).filter((row) => row.company.trim());
+  if (risk.length > MAX_RISK) issues.push({ id: "risk-cap", label: "ריסק עד שלוש חברות" });
+  risk.forEach((row, index) => {
+    if (row.pledged !== "yes" && row.pledged !== "no") {
+      issues.push({ id: `risk-pledge-${index}`, label: "האם הריסק משועבד" });
+    }
+    needsPrice("ריסק", row.company, row.discountPct, `risk-price-${index}`, "ריסק: שורת מחיר עם אותו אחוז הנחה");
+  });
+
   if (form.agents && form.agents.length > MAX_AGENTS) issues.push({ id: "agents", label: "עד שלוש חברות סוכן" });
   if (form.payer === "other" && !isIsraeliId(form.payerId ?? "")) {
     issues.push({ id: "payer", label: "תעודת זהות של משלם אחר" });
@@ -239,9 +354,57 @@ export function demoExtras(): SaleFormExtras {
     harResult: "yes",
     proactive: "no",
     oldCovers: [
-      { coverage: "ריסק", who: "ראשי", company: "הפניקס", policy: "500", sum: "500000", premium: "180", cancel: false },
+      {
+        coverage: "ריסק",
+        who: "ראשי",
+        primary: "ראשי",
+        spouse: "",
+        children: "",
+        company: "הפניקס",
+        policy: "500",
+        sum: "500000",
+        exclusions: "אין",
+        premium: "180",
+        cancel: false,
+      },
     ],
-    prices: [{ product: "ריסק", company: "מגדל", insured: "ראשי", before: "60", discountPct: "10", years: "1" }],
+    compensation: [{ insured: "ראשי", critical: "200000", life: "1000000" }],
+    oldRiders: [{ name: "ליווי רפואי", company: "הפניקס", cost: "12" }],
+    overlaps: [{
+      insured: "ראשי",
+      coverage: "ריסק",
+      firstCompany: "הפניקס",
+      firstCost: "180",
+      secondCompany: "",
+      secondCost: "",
+      sum: "500000",
+      action: "אין כפל",
+    }],
+    cancelWithoutSimilar: false,
+    sellerApproved: false,
+    customerApproved: false,
+    newCovers: [
+      { kind: "בריאות", insured: "ראשי", company: "מגדל", sum: "", premium: "40", discountPct: "0" },
+      blankNewCover("תאונות"),
+      blankNewCover("סיעוד"),
+      blankNewCover("אחר"),
+    ],
+    critical: [
+      { company: "מגדל", product: "מזור מחלות קשות", insured: "ראשי", sum: "200000", premium: "73", discountPct: "0" },
+      blankCritical(),
+    ],
+    risk: [
+      { company: "מגדל", hoshen: false, magen: true, release: false, pledged: "no", insured: "ראשי", sum: "1000000", premium: "60", discountPct: "10" },
+      blankRisk(),
+      blankRisk(),
+    ],
+    newCompensation: [{ insured: "ראשי", critical: "200000", life: "1000000" }],
+    newRiders: [{ name: "כתב שירות חדש", company: "מגדל", cost: "0" }],
+    prices: [
+      { product: "ריסק", company: "מגדל", insured: "ראשי", before: "60", discountPct: "10", years: "1", exception: "" },
+      { product: "מזור מחלות קשות", company: "מגדל", insured: "ראשי", before: "73", discountPct: "0", years: "1", exception: "" },
+      { product: "בריאות", company: "מגדל", insured: "ראשי", before: "40", discountPct: "0", years: "1", exception: "" },
+    ],
     gradedYears: ["10", "10", "8", "8", "5", "5", "0", "0"],
     newMonthly: "54",
     payer: "primary",

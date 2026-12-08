@@ -78,16 +78,44 @@ test("the demo walk keeps override and entities apart", async () => {
     assert.match(sale, /דף המכירה/);
     assert.match(sale, /תאריך הגשת מכירה/);
     assert.match(sale, /קמפיין פייסבוק\/אינסטגרם/);
+    await page.getByRole("tab", { name: "2. מצב ישן" }).click();
+    const oldPage = await text(page);
+    assert.match(oldPage, /החרגות/);
+    assert.match(oldPage, /כתבי שירות קיימים/);
+    assert.match(oldPage, /כפל ביטוחי/);
     await page.getByRole("tab", { name: "3. מצב חדש" }).click();
-    assert.match(await text(page), /השוואה להדפסה/);
+    const newPage = await text(page);
+    assert.match(newPage, /בריאות/);
+    assert.match(newPage, /תאונות/);
+    assert.match(newPage, /סיעוד/);
+    assert.match(newPage, /חוסן למחר/);
+    assert.match(newPage, /מגן חודשי/);
+    assert.match(newPage, /השוואה להדפסה/);
     await page.getByRole("tab", { name: "4. תשלום וחתימה" }).click();
     assert.match(await text(page), /חתימה אחת מאשרת את כל העמודים/);
 
     await page.goto(`${BASE}/office/dialer?as=shalev`, { waitUntil: "networkidle" });
     assert.match(await text(page), /מסך תור החיוג/);
 
+    await page.goto(`${BASE}/office/tariffs?as=shai`, { waitUntil: "networkidle" });
+    const tariff = await text(page);
+    assert.match(tariff, /איילון/);
+    assert.match(tariff, /הכשרה/);
+    assert.match(tariff, /הראל/);
+    assert.match(tariff, /כלל/);
+    assert.match(tariff, /הפניקס/);
+    assert.match(tariff, /מגדל/);
+    assert.match(tariff, /מנורה/);
+    assert.match(tariff, /שלמה/);
+    assert.match(tariff, /בשביל החוסן/);
+    assert.match(tariff, /צריך תעריף משי/);
+
     await page.goto(`${BASE}/office/redemptions?as=shalev&entity=shemesh`, { waitUntil: "networkidle" });
-    assert.match(await text(page), /טופס תפעול חדש שמש/);
+    const redemption = await text(page);
+    assert.match(redemption, /טופס תפעול חדש שמש/);
+    assert.match(redemption, /פרטי פעולה 6/);
+    assert.match(redemption, /מעסיק 7/);
+    assert.match(redemption, /לבדיקה/);
 
     await page.goto(`${BASE}/office/sales?as=shalev&entity=shemesh`, { waitUntil: "networkidle" });
     assert.match(await text(page), /שייכת לליבה/);

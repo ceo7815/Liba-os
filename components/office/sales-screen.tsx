@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { fieldClass, Field, Glass, Pill } from "@/components/office/chrome";
@@ -18,6 +18,7 @@ import { checksFor, healthLight, surenseNote, type SaleDraft } from "@/lib/offic
 import { documentKit } from "@/lib/office/documents";
 import { last4, retainCardLast4 } from "@/lib/office/mask";
 import { ageOn, marketQuotes, OCCUPATIONS, recommend } from "@/lib/office/pricing";
+import { loadTariffBook, NEEDS_TARIFF, type TariffBook } from "@/lib/office/tariff";
 import { personaById } from "@/lib/office/roles";
 import { demoExtras } from "@/lib/office/sale-form";
 import { DEMO_TODAY, type Entity } from "@/lib/office/types";
@@ -83,6 +84,10 @@ export function SalesScreen() {
   const [ask, setAsk] = useState(false);
   const [copied, setCopied] = useState(false);
   const [page, setPage] = useState<1 | 2 | 3 | 4>(1);
+  const [tariff, setTariff] = useState<TariffBook | null>(null);
+  useEffect(() => {
+    setTariff(loadTariffBook());
+  }, []);
 
   const age = ageOn(draft.dob, DEMO_TODAY);
   const quotes = useMemo(
@@ -100,8 +105,9 @@ export function SalesScreen() {
           specialUntil: "",
         },
         persona.blockedInsurers,
+        tariff ?? undefined,
       ),
-    [age, draft.sex, draft.smoker, draft.occupationId, draft.product, draft.sum, persona.blockedInsurers],
+    [age, draft.sex, draft.smoker, draft.occupationId, draft.product, draft.sum, persona.blockedInsurers, tariff],
   );
   const pick = recommend(quotes);
   const docs = documentKit({
@@ -124,7 +130,7 @@ export function SalesScreen() {
 
   function choose(id: string) {
     const quote = quotes.find((item) => item.id === id);
-    if (!quote) return;
+    if (!quote || quote.missing) return;
     patch({
       selectedQuoteId: quote.id,
       selectedPremium: quote.finalMonthly,
@@ -347,7 +353,7 @@ export function SalesScreen() {
         <div className="grid gap-4 xl:sticky xl:top-0">
           <Glass>
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">סקר שוק</h2>
+              <h2 className="font-semibold">השוואת חברות – ביטוח חיים (חדש), ריסק 1</h2>
               <button type="button" className="text-xs font-semibold text-[#8a5a00]" onClick={() => setAuthorized((value) => !value)}>
                 {authorized ? "עם הר הביטוח" : "דיווח לקוח בלבד"}
               </button>
@@ -369,20 +375,22 @@ export function SalesScreen() {
                 const execute = quote.id === pick.toExecute?.id;
                 return (
                   <li key={quote.id}>
-                    <button type="button" onClick={() => choose(quote.id)} className={`w-full rounded-2xl border p-3 text-right ${selected ? "border-[#e0a000] bg-[#fff8dc]" : "border-black/5 bg-white/70"}`}>
+                    <button type="button" disabled={quote.missing} onClick={() => choose(quote.id)} className={`w-full rounded-2xl border p-3 text-right disabled:opacity-80 ${selected ? "border-[#e0a000] bg-[#fff8dc]" : "border-black/5 bg-white/70"}`}>
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold">{index + 1}. {quote.company}</span>
-                        <span className="font-semibold">{formatIls(quote.finalMonthly)}</span>
+                        <span className="font-semibold">{quote.missing ? NEEDS_TARIFF : formatIls(quote.finalMonthly)}</span>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">
-                        בסיס {formatIls(quote.base)} · הנחה {Math.round(quote.discountRate * 100)}% · תוספת עיסוק {Math.round(quote.occupationSurcharge * 100)}%
+                        {quote.missing
+                          ? "אין תא שנצפה למגדר, לגיל או לסכום האלה. המחיר לא הומצא."
+                          : `בסיס ${formatIls(quote.base)} · הנחה ${Math.round(quote.discountRate * 100)}% · תוספת עיסוק ${Math.round(quote.occupationSurcharge * 100)}% · מקור ${quote.source}`}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {best ? <Pill tone="ok">נכון ללקוח</Pill> : null}
                         {execute ? <Pill tone="sun">לביצוע</Pill> : null}
                         {!quote.repCanSell ? <Pill tone="warn">מחוץ להרשאת הנציג</Pill> : null}
                         {quote.underwriting ? <Pill tone="bad">טעון בירור חיתום</Pill> : null}
-                        {quote.estimate ? <Pill>אומדן</Pill> : <Pill tone="ok">נצפה</Pill>}
+                        {quote.missing ? <Pill tone="warn">{NEEDS_TARIFF}</Pill> : quote.estimate ? <Pill>אומדן</Pill> : <Pill tone="ok">נצפה</Pill>}
                       </div>
                     </button>
                   </li>

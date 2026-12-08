@@ -33,6 +33,7 @@ const NAV = [
   { href: "/office/touchpoints", label: "תור אישור הודעות", icon: MessageCircle, audit: false, group: "היום" },
   { href: "/office/coach", label: "מאמן מכירות", icon: Sparkles, audit: false, group: "היום" },
   { href: "/office/sales", label: "דף המכירה", icon: ClipboardCheck, audit: false, group: "עבודה" },
+  { href: "/office/tariffs", label: "השוואת חברות", icon: Scale, audit: false, group: "עבודה" },
   { href: "/office/coverage", label: "הר הביטוח", icon: Shield, audit: false, group: "עבודה" },
   { href: "/office/redemptions", label: "פדיונות", icon: Receipt, audit: false, group: "עבודה" },
   { href: "/office/commissions", label: "עמלות", icon: Scale, audit: false, group: "כסף" },

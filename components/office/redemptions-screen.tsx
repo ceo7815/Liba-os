@@ -14,9 +14,12 @@ import { formatIls } from "@/lib/format/numbers";
 import { remoteSigning, sms2010 } from "@/lib/office/adapters";
 import { personaById } from "@/lib/office/roles";
 import {
+  PRODUCT_KINDS,
   REDEMPTION_KIT,
+  redemptionActions,
   redemptionChecks,
   SIGN_FLOW,
+  type RedemptionAction,
   type RedemptionDraft,
   type SignStep,
 } from "@/lib/office/redemptions";
@@ -45,6 +48,8 @@ function demo(repName: string): RedemptionDraft {
     taxForm: false,
     bituahDebt: "no",
     bituahSequence: "no",
+    notes: "",
+    actions: redemptionActions({ insurer: "מגדל", product: "קופת גמל" }),
   };
 }
 
@@ -88,6 +93,7 @@ export function RedemptionsScreen() {
         ))}
       </Glass>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid gap-4">
         <Glass>
           <h2 className="font-semibold">כותרת, לקוח ופעולה</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -127,8 +133,21 @@ export function RedemptionsScreen() {
             <Toggle label="תעודת זהות אחורית" on={draft.idBack} set={(idBack) => setDraft({ ...draft, idBack })} />
             <Toggle label="אישור ניהול חשבון" on={draft.bankProof} set={(bankProof) => setDraft({ ...draft, bankProof })} />
             <Toggle label="הסכם שכר טרחה" on={draft.feeAgreement} set={(feeAgreement) => setDraft({ ...draft, feeAgreement })} />
+            <Toggle label="להוציא לצורך סגירת חוב בביטוח לאומי" on={draft.bituahDebt === "yes"} set={(on) => setDraft({ ...draft, bituahDebt: on ? "yes" : "no" })} />
+            <Toggle label="להוציא רצף מעסיקים מביטוח לאומי" on={draft.bituahSequence === "yes"} set={(on) => setDraft({ ...draft, bituahSequence: on ? "yes" : "no" })} />
           </div>
+          <Field label="הערות כלליות">
+            <input className={fieldClass} value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} />
+          </Field>
         </Glass>
+        {draft.actions.map((action, index) => (
+          <ActionCard key={index} index={index} action={action} onChange={(next) => {
+            const actions = draft.actions.slice();
+            actions[index] = next;
+            setDraft({ ...draft, actions });
+          }} />
+        ))}
+        </div>
         <div className="grid gap-4">
           <Glass>
             <h2 className="font-semibold">שלמות</h2>
@@ -222,6 +241,105 @@ export function RedemptionsScreen() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function ActionCard({
+  index,
+  action,
+  onChange,
+}: {
+  index: number;
+  action: RedemptionAction;
+  onChange: (next: RedemptionAction) => void;
+}) {
+  return (
+    <Glass>
+      <h2 className="font-semibold">פרטי פעולה {index + 1}</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <Field label="חברת ביטוח">
+          <input className={fieldClass} value={action.insurer} onChange={(event) => onChange({ ...action, insurer: event.target.value })} />
+        </Field>
+        <Field label="סוג מוצר">
+          <select className={fieldClass} value={action.product} onChange={(event) => onChange({ ...action, product: event.target.value })}>
+            <option value="">בחירה</option>
+            {PRODUCT_KINDS.map((kind) => <option key={kind}>{kind}</option>)}
+          </select>
+        </Field>
+      </div>
+      <h3 className="mt-3 text-sm font-semibold">מספר קופה וותק, עד 4 שורות</h3>
+      {action.funds.map((fund, fundIndex) => (
+        <div key={fundIndex} className="mt-2 grid gap-2 sm:grid-cols-2">
+          <Field label={`מספר קופה ${fundIndex + 1}`}>
+            <input className={fieldClass} dir="ltr" value={fund.number} onChange={(event) => {
+              const funds = action.funds.slice();
+              funds[fundIndex] = { ...fund, number: event.target.value };
+              onChange({ ...action, funds });
+            }} />
+          </Field>
+          <Field label="ותק">
+            <input className={fieldClass} value={fund.seniority} onChange={(event) => {
+              const funds = action.funds.slice();
+              funds[fundIndex] = { ...fund, seniority: event.target.value };
+              onChange({ ...action, funds });
+            }} />
+          </Field>
+        </div>
+      ))}
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <Field label="תגמולים">
+          <select className={fieldClass} value={action.benefitsTax} onChange={(event) => onChange({ ...action, benefitsTax: event.target.value as RedemptionAction["benefitsTax"] })}>
+            <option value="">בחירה</option>
+            <option>מס מלא</option>
+            <option>מס חלקי</option>
+            <option>פטור ממס</option>
+          </select>
+        </Field>
+        <Field label="פיצויים">
+          <input className={fieldClass} value={action.severance} onChange={(event) => onChange({ ...action, severance: event.target.value })} />
+        </Field>
+        <Field label="הערות">
+          <input className={fieldClass} value={action.notes} onChange={(event) => onChange({ ...action, notes: event.target.value })} />
+        </Field>
+      </div>
+      <h3 className="mt-4 text-sm font-semibold">מעסיקים, עד 7</h3>
+      {action.employers.map((employer, employerIndex) => (
+        <div key={employerIndex} className="mt-2 grid gap-2 sm:grid-cols-2">
+          <Field label={`מעסיק ${employerIndex + 1}`}>
+            <input className={fieldClass} value={employer.name} onChange={(event) => {
+              const employers = action.employers.slice();
+              employers[employerIndex] = { ...employer, name: event.target.value };
+              onChange({ ...action, employers });
+            }} />
+          </Field>
+          <Field label="תגמולים: מלוא הסכום או על סך">
+            <input className={fieldClass} value={employer.benefitsAmount} onChange={(event) => {
+              const employers = action.employers.slice();
+              employers[employerIndex] = { ...employer, benefitsAmount: event.target.value };
+              onChange({ ...action, employers });
+            }} />
+          </Field>
+          <Field label="מס">
+            <select className={fieldClass} value={employer.benefitsTax} onChange={(event) => {
+              const employers = action.employers.slice();
+              employers[employerIndex] = { ...employer, benefitsTax: event.target.value as RedemptionAction["employers"][number]["benefitsTax"] };
+              onChange({ ...action, employers });
+            }}>
+              <option value="">בחירה</option>
+              <option>מס מלא</option>
+              <option>מס חלקי</option>
+            </select>
+          </Field>
+          <Field label="פיצויים: פטור ממס">
+            <input className={fieldClass} value={employer.severanceExempt} onChange={(event) => {
+              const employers = action.employers.slice();
+              employers[employerIndex] = { ...employer, severanceExempt: event.target.value };
+              onChange({ ...action, employers });
+            }} />
+          </Field>
+        </div>
+      ))}
+    </Glass>
   );
 }
 

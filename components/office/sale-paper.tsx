@@ -6,6 +6,8 @@ import {
   GRADED_YEARS,
   MAX_AGENTS,
   MAX_CHILDREN,
+  MAX_CRITICAL,
+  MAX_RISK,
   blankInsured,
   blankLien,
   childCount,
@@ -25,6 +27,22 @@ export function SalePaper({
 }) {
   if (!extras) return null;
   const set = (partial: Partial<SaleFormExtras>) => onChange({ ...extras, ...partial });
+
+  function patchCover(index: number, partial: Partial<SaleFormExtras["oldCovers"][number]>) {
+    const oldCovers = extras!.oldCovers.slice();
+    oldCovers[index] = { ...oldCovers[index], ...partial };
+    set({ oldCovers });
+  }
+
+  function patchList<K extends "compensation" | "oldRiders" | "overlaps" | "newCompensation" | "newRiders" | "critical" | "risk" | "newCovers" | "prices">(
+    key: K,
+    index: number,
+    partial: Partial<SaleFormExtras[K][number]>,
+  ) {
+    const rows = extras![key].slice() as SaleFormExtras[K];
+    rows[index] = { ...rows[index], ...partial };
+    set({ [key]: rows });
+  }
 
   function updateInsured(index: number, partial: Partial<InsuredRow>) {
     const insureds = extras!.insureds.map((row, i) => (i === index ? { ...row, ...partial } : row));
@@ -179,25 +197,125 @@ export function SalePaper({
           </Field>
         </div>
         <h3 className="mt-4 text-sm font-semibold">כיסויים קיימים לפני התאמת צרכים</h3>
+        <p className="mt-1 text-xs text-muted-foreground">כיסוי, ראשי, בן/בת זוג, ילדים, חברה, מספר פוליסה, סכום, החרגות, פרמיה, מבטלים.</p>
         {extras.oldCovers.map((row, index) => (
-          <label key={index} className="mt-2 flex items-center justify-between gap-2 text-sm">
-            <span>{row.company} · {row.coverage} · {row.policy}</span>
-            <span className="flex items-center gap-2">
+          <div key={index} className="mt-3 grid gap-2 sm:grid-cols-2">
+            <Field label="כיסוי"><input className={fieldClass} value={row.coverage} onChange={(event) => patchCover(index, { coverage: event.target.value })} /></Field>
+            <Field label="ראשי"><input className={fieldClass} value={row.primary} onChange={(event) => patchCover(index, { primary: event.target.value })} /></Field>
+            <Field label="בן/בת זוג"><input className={fieldClass} value={row.spouse} onChange={(event) => patchCover(index, { spouse: event.target.value })} /></Field>
+            <Field label="ילדים"><input className={fieldClass} value={row.children} onChange={(event) => patchCover(index, { children: event.target.value })} /></Field>
+            <Field label="חברה"><input className={fieldClass} value={row.company} onChange={(event) => patchCover(index, { company: event.target.value })} /></Field>
+            <Field label="מספר פוליסה"><input className={fieldClass} dir="ltr" value={row.policy} onChange={(event) => patchCover(index, { policy: event.target.value })} /></Field>
+            <Field label="סכום ביטוח/פיצוי"><input className={fieldClass} dir="ltr" value={row.sum} onChange={(event) => patchCover(index, { sum: event.target.value })} /></Field>
+            <Field label="החרגות"><input className={fieldClass} value={row.exclusions} onChange={(event) => patchCover(index, { exclusions: event.target.value })} /></Field>
+            <Field label="פרמיה"><input className={fieldClass} dir="ltr" value={row.premium} onChange={(event) => patchCover(index, { premium: event.target.value })} /></Field>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={row.cancel} onChange={(event) => patchCover(index, { cancel: event.target.checked })} />
               מבטלים
-              <input type="checkbox" checked={row.cancel} onChange={(event) => {
-                const oldCovers = extras.oldCovers.slice();
-                oldCovers[index] = { ...row, cancel: event.target.checked };
-                set({ oldCovers });
-              }} />
-            </span>
-          </label>
+            </label>
+          </div>
         ))}
+        <h3 className="mt-4 text-sm font-semibold">סכומי פיצוי לכל מבוטח</h3>
+        {extras.compensation.map((row, index) => (
+          <div key={index} className="mt-2 grid gap-2 sm:grid-cols-3">
+            <Field label="מבוטח"><input className={fieldClass} value={row.insured} onChange={(event) => patchList("compensation", index, { insured: event.target.value })} /></Field>
+            <Field label="מחלות קשות"><input className={fieldClass} dir="ltr" value={row.critical} onChange={(event) => patchList("compensation", index, { critical: event.target.value })} /></Field>
+            <Field label="ביטוח חיים/ריסק"><input className={fieldClass} dir="ltr" value={row.life} onChange={(event) => patchList("compensation", index, { life: event.target.value })} /></Field>
+          </div>
+        ))}
+        <h3 className="mt-4 text-sm font-semibold">כתבי שירות קיימים</h3>
+        {extras.oldRiders.map((row, index) => (
+          <div key={index} className="mt-2 grid gap-2 sm:grid-cols-3">
+            <Field label="כתב שירות"><input className={fieldClass} value={row.name} onChange={(event) => patchList("oldRiders", index, { name: event.target.value })} /></Field>
+            <Field label="חברה"><input className={fieldClass} value={row.company} onChange={(event) => patchList("oldRiders", index, { company: event.target.value })} /></Field>
+            <Field label="עלות"><input className={fieldClass} dir="ltr" value={row.cost} onChange={(event) => patchList("oldRiders", index, { cost: event.target.value })} /></Field>
+          </div>
+        ))}
+        <h3 className="mt-4 text-sm font-semibold">כפל ביטוחי</h3>
+        {extras.overlaps.map((row, index) => (
+          <div key={index} className="mt-2 grid gap-2 sm:grid-cols-2">
+            <Field label="מבוטח"><input className={fieldClass} value={row.insured} onChange={(event) => patchList("overlaps", index, { insured: event.target.value })} /></Field>
+            <Field label="כיסוי/פוליסה"><input className={fieldClass} value={row.coverage} onChange={(event) => patchList("overlaps", index, { coverage: event.target.value })} /></Field>
+            <Field label="חברה ראשונה"><input className={fieldClass} value={row.firstCompany} onChange={(event) => patchList("overlaps", index, { firstCompany: event.target.value })} /></Field>
+            <Field label="עלות"><input className={fieldClass} dir="ltr" value={row.firstCost} onChange={(event) => patchList("overlaps", index, { firstCost: event.target.value })} /></Field>
+            <Field label="חברה שנייה"><input className={fieldClass} value={row.secondCompany} onChange={(event) => patchList("overlaps", index, { secondCompany: event.target.value })} /></Field>
+            <Field label="עלות"><input className={fieldClass} dir="ltr" value={row.secondCost} onChange={(event) => patchList("overlaps", index, { secondCost: event.target.value })} /></Field>
+            <Field label="סכום פיצוי"><input className={fieldClass} dir="ltr" value={row.sum} onChange={(event) => patchList("overlaps", index, { sum: event.target.value })} /></Field>
+            <Field label="מה עושים"><input className={fieldClass} value={row.action} onChange={(event) => patchList("overlaps", index, { action: event.target.value })} /></Field>
+          </div>
+        ))}
+        <label className="mt-4 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={extras.cancelWithoutSimilar} onChange={(event) => set({ cancelWithoutSimilar: event.target.checked })} />
+          ביטול ללא הפקת כיסוי דומה
+        </label>
+        {extras.cancelWithoutSimilar ? (
+          <div className="mt-2 flex flex-wrap gap-4 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={extras.sellerApproved} onChange={(event) => set({ sellerApproved: event.target.checked })} /> אישור מוכר</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={extras.customerApproved} onChange={(event) => set({ customerApproved: event.target.checked })} /> אישור לקוח</label>
+          </div>
+        ) : null}
       </Glass> : null}
       {page === 3 ? <Glass>
         <h2 className="font-semibold">3. מצב חדש (השוואה)</h2>
+        <h3 className="mt-4 text-sm font-semibold">כיסויים לאחר התאמת צרכים</h3>
+        {extras.newCovers.map((row, index) => (
+          <div key={row.kind} className="mt-2 grid gap-2 sm:grid-cols-3">
+            <Field label={row.kind}><input className={fieldClass} value={row.insured} placeholder="מבוטח" onChange={(event) => patchList("newCovers", index, { insured: event.target.value })} /></Field>
+            <Field label="חברה"><input className={fieldClass} value={row.company} onChange={(event) => patchList("newCovers", index, { company: event.target.value })} /></Field>
+            <Field label="% הנחה"><input className={fieldClass} dir="ltr" value={row.discountPct} onChange={(event) => patchList("newCovers", index, { discountPct: event.target.value })} /></Field>
+          </div>
+        ))}
+        <h3 className="mt-4 text-sm font-semibold">מחלות קשות וסרטן, עד {MAX_CRITICAL} חברות</h3>
+        {extras.critical.map((row, index) => (
+          <div key={index} className="mt-2 grid gap-2 sm:grid-cols-3">
+            <Field label={`חברה ${index + 1}`}><input className={fieldClass} value={row.company} onChange={(event) => patchList("critical", index, { company: event.target.value })} /></Field>
+            <Field label="מוצר"><input className={fieldClass} value={row.product} onChange={(event) => patchList("critical", index, { product: event.target.value })} /></Field>
+            <Field label="% הנחה"><input className={fieldClass} dir="ltr" value={row.discountPct} onChange={(event) => patchList("critical", index, { discountPct: event.target.value })} /></Field>
+          </div>
+        ))}
+        <h3 className="mt-4 text-sm font-semibold">ריסק, עד {MAX_RISK} חברות</h3>
+        {extras.risk.map((row, index) => (
+          <div key={index} className="mt-3 rounded-2xl bg-white/60 p-3">
+            <div className="grid gap-2 sm:grid-cols-3">
+              <Field label={`חברה ${index + 1}`}><input className={fieldClass} value={row.company} onChange={(event) => patchList("risk", index, { company: event.target.value })} /></Field>
+              <Field label="מבוטח"><input className={fieldClass} value={row.insured} onChange={(event) => patchList("risk", index, { insured: event.target.value })} /></Field>
+              <Field label="% הנחה"><input className={fieldClass} dir="ltr" value={row.discountPct} onChange={(event) => patchList("risk", index, { discountPct: event.target.value })} /></Field>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-3 text-sm">
+              <label className="flex items-center gap-1"><input type="checkbox" checked={row.hoshen} onChange={(event) => patchList("risk", index, { hoshen: event.target.checked })} /> חוסן למחר</label>
+              <label className="flex items-center gap-1"><input type="checkbox" checked={row.magen} onChange={(event) => patchList("risk", index, { magen: event.target.checked })} /> מגן חודשי</label>
+              <label className="flex items-center gap-1"><input type="checkbox" checked={row.release} onChange={(event) => patchList("risk", index, { release: event.target.checked })} /> שחרור מריסק</label>
+              <label className="flex items-center gap-1">
+                הריסק משועבד?
+                <select className={fieldClass} value={row.pledged} onChange={(event) => patchList("risk", index, { pledged: event.target.value as "" | "yes" | "no" })}>
+                  <option value="">בחירה</option>
+                  <option value="yes">כן</option>
+                  <option value="no">לא</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        ))}
+        <h3 className="mt-4 text-sm font-semibold">סכומי פיצוי לכל מבוטח, בפוליסה החדשה</h3>
+        {extras.newCompensation.map((row, index) => (
+          <div key={index} className="mt-2 grid gap-2 sm:grid-cols-3">
+            <Field label="מבוטח"><input className={fieldClass} value={row.insured} onChange={(event) => patchList("newCompensation", index, { insured: event.target.value })} /></Field>
+            <Field label="מחלות קשות"><input className={fieldClass} dir="ltr" value={row.critical} onChange={(event) => patchList("newCompensation", index, { critical: event.target.value })} /></Field>
+            <Field label="ביטוח חיים/ריסק"><input className={fieldClass} dir="ltr" value={row.life} onChange={(event) => patchList("newCompensation", index, { life: event.target.value })} /></Field>
+          </div>
+        ))}
+        <h3 className="mt-4 text-sm font-semibold">כתבי שירות בפוליסה החדשה</h3>
+        {extras.newRiders.map((row, index) => (
+          <div key={index} className="mt-2 grid gap-2 sm:grid-cols-3">
+            <Field label="כתב שירות"><input className={fieldClass} value={row.name} onChange={(event) => patchList("newRiders", index, { name: event.target.value })} /></Field>
+            <Field label="חברה"><input className={fieldClass} value={row.company} onChange={(event) => patchList("newRiders", index, { company: event.target.value })} /></Field>
+            <Field label="עלות"><input className={fieldClass} dir="ltr" value={row.cost} onChange={(event) => patchList("newRiders", index, { cost: event.target.value })} /></Field>
+          </div>
+        ))}
         <Field label="תשלום חודשי חדש">
           <input className={fieldClass} dir="ltr" value={extras.newMonthly} onChange={(event) => set({ newMonthly: event.target.value })} />
         </Field>
+        <p className="mt-2 text-sm">סה״כ חודשי ישן מול חדש: ההפרש מחושב במסמך ההשוואה. המחיר אחרי הנחה מחושב לבד.</p>
         <h3 className="mt-4 text-sm font-semibold">מחירים לפני ואחרי הנחה. האחרי מחושב.</h3>
         {extras.prices.map((row, index) => (
           <p key={index} className="mt-2 text-sm">
