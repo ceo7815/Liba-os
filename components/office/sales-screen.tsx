@@ -37,7 +37,7 @@ function emptyDraft(seller: string): SaleDraft {
     saleDate: DEMO_TODAY,
     startDate: "2027-01-01",
     portfolioManager: "רעות",
-    leadSource: "פייסבוק",
+    leadSource: "קמפיין פייסבוק/אינסטגרם",
     sellerName: seller,
     insurer: "migdal",
     agentNumber: "1001",
@@ -82,6 +82,7 @@ export function SalesScreen() {
   const [sign, setSign] = useState<"idle" | "sent" | "opened" | "signed">("idle");
   const [ask, setAsk] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [page, setPage] = useState<1 | 2 | 3 | 4>(1);
 
   const age = ageOn(draft.dob, DEMO_TODAY);
   const quotes = useMemo(
@@ -150,18 +151,62 @@ export function SalesScreen() {
     <>
       <header>
         <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">טופס תפעול בשיחה</p>
-        <h1 className="mt-1 text-2xl font-semibold">מכירה, הצעה וערכה</h1>
+        <h1 className="mt-1 text-2xl font-semibold">דף המכירה</h1>
         <p className="mt-2 text-sm text-muted-foreground">{card.message}</p>
+        <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="עמודי הטופס">
+          {([
+            [1, "1. פרטי לקוח"],
+            [2, "2. מצב ישן"],
+            [3, "3. מצב חדש"],
+            [4, "4. תשלום וחתימה"],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={page === id}
+              className={`h-10 rounded-full px-4 text-sm font-semibold ${page === id ? "bg-[#1d1d1f] text-white" : "bg-white"}`}
+              onClick={() => {
+                if (id > page && checks.some((item) => !item.ok)) return;
+                setPage(id);
+              }}
+              onKeyDown={(event) => {
+                const missing = checks.some((item) => !item.ok);
+                if (event.key === "ArrowLeft" && !missing) setPage((current) => (current < 4 ? ((current + 1) as 1 | 2 | 3 | 4) : current));
+                if (event.key === "ArrowRight") setPage((current) => (current > 1 ? ((current - 1) as 1 | 2 | 3 | 4) : current));
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {checks.some((item) => !item.ok) ? (
+          <p className="mt-3 text-sm text-rose-700" role="alert">
+            אי אפשר להתקדם לעמוד הבא. חסר: {checks.filter((item) => !item.ok).map((item) => item.label).join(", ")}
+          </p>
+        ) : (
+          <p className="mt-3 text-sm text-emerald-800">כל שדות החובה מולאו. חתימה אחת מאשרת את כל העמודים.</p>
+        )}
       </header>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid gap-4">
-          <Glass>
-            <h2 className="font-semibold">פרטי המכירה והמבוטח</h2>
+          {page === 1 ? <Glass>
+            <h2 className="font-semibold">1. פרטי לקוח</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Field label="שם" required>
+              <Field label="תאריך הגשת מכירה" required>
+                <input className={fieldClass} type="date" value={draft.saleDate} onChange={(event) => patch({ saleDate: event.target.value })} />
+              </Field>
+              <Field label="מקור ליד" required>
+                <select className={fieldClass} value={draft.leadSource} onChange={(event) => patch({ leadSource: event.target.value })}>
+                  {["קמפיין פייסבוק/אינסטגרם", "וואטסאפ", "הפניה מלקוח", "הזנה ידנית", "שיחה נכנסת מגוגל"].map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="שם מלא" required>
                 <input className={fieldClass} value={draft.primaryName} onChange={(event) => patch({ primaryName: event.target.value })} />
               </Field>
-              <Field label="תעודת זהות" required hint="נשמרות ומוצגות ארבע ספרות בלבד אחרי הבדיקה">
+              <Field label="ת.ז." required hint="נשמרות ומוצגות ארבע ספרות בלבד אחרי הבדיקה">
                 <input className={fieldClass} value={draft.primaryId} onChange={(event) => patch({ primaryId: event.target.value })} dir="ltr" />
               </Field>
               <Field label="תאריך לידה" required hint={`גיל להצעה: ${age}`}>
@@ -195,7 +240,7 @@ export function SalesScreen() {
               <Field label="נייד" required>
                 <input className={fieldClass} value={draft.mobile} onChange={(event) => patch({ mobile: event.target.value })} dir="ltr" />
               </Field>
-              <Field label="אימייל" required>
+              <Field label="דוא״ל" required>
                 <input className={fieldClass} value={draft.email} onChange={(event) => patch({ email: event.target.value })} dir="ltr" />
               </Field>
               <Field label="סכום ביטוח" required>
@@ -204,10 +249,28 @@ export function SalesScreen() {
               <Field label="תשלום חודשי במצב הישן" required>
                 <input className={fieldClass} inputMode="numeric" value={draft.oldMonthly} onChange={(event) => patch({ oldMonthly: event.target.value })} />
               </Field>
+              <Field label="כתובת מגורים" required>
+                <input className={fieldClass} value={draft.address} onChange={(event) => patch({ address: event.target.value })} />
+              </Field>
+              <Field label="מצב משפחתי" required>
+                <input className={fieldClass} value={draft.marital} onChange={(event) => patch({ marital: event.target.value })} />
+              </Field>
+              <Field label="קופת חולים" required>
+                <input className={fieldClass} value={draft.healthFund} onChange={(event) => patch({ healthFund: event.target.value })} />
+              </Field>
+              <Field label="שב״ן" required>
+                <input className={fieldClass} value={draft.shaban} onChange={(event) => patch({ shaban: event.target.value })} />
+              </Field>
+              <Field label="תאריך תחילת ביטוח" required>
+                <input className={fieldClass} type="date" value={draft.startDate} onChange={(event) => patch({ startDate: event.target.value })} />
+              </Field>
+              <Field label="מנהל תיק לקוח" required>
+                <input className={fieldClass} value={draft.portfolioManager} onChange={(event) => patch({ portfolioManager: event.target.value })} />
+              </Field>
             </div>
-          </Glass>
+          </Glass> : null}
 
-          <Glass>
+          {page === 1 ? <Glass>
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-semibold">שאלון סינון, בנפרד מהטופס</h2>
               <Pill tone={light === "green" ? "ok" : light === "yellow" ? "warn" : light === "red" ? "bad" : "neutral"}>
@@ -233,9 +296,9 @@ export function SalesScreen() {
                 </li>
               ))}
             </ul>
-          </Glass>
+          </Glass> : null}
 
-          <Glass>
+          {page === 4 ? <Glass>
             <h2 className="font-semibold">תשלום לחתימה</h2>
             <p className="mt-1 text-xs text-muted-foreground">מספר מלא לא נשמר. אחרי בדיקה נשארות ארבע ספרות.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -252,12 +315,14 @@ export function SalesScreen() {
               </button>
             </div>
             <p className="mt-2 text-sm">מוצג: {draft.cardValid ? last4(draft.cardLast4) : "אין כרטיס תקין"}</p>
-          </Glass>
+            <p className="mt-2 text-sm">חתימה אחת מאשרת את כל העמודים.</p>
+          </Glass> : null}
           <SalePaper
             extras={draft.extras}
             onChange={(extras) => patch({ extras })}
+            page={page}
           />
-          <Glass>
+          {page === 3 ? <Glass>
             <h2 className="font-semibold">השוואה להדפסה</h2>
             <p className="mt-1 text-xs text-muted-foreground">תצוגה והורדה בלבד. אין שליחה ללקוח.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -276,7 +341,7 @@ export function SalesScreen() {
               </button>
             </div>
             <iframe id="comparison-frame" title="תצוגת דוח השוואה" className="mt-3 h-72 w-full rounded-2xl bg-white" srcDoc={comparisonHtml(draft)} />
-          </Glass>
+          </Glass> : null}
         </div>
 
         <div className="grid gap-4 xl:sticky xl:top-0">

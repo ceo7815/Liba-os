@@ -64,7 +64,9 @@ export function CommissionsScreen() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">אימות מול שורות מקור</p>
-          <h1 className="mt-1 text-2xl font-semibold">עמלות {entity === "liba" ? "ליבה" : "שמש"}</h1>
+          <h1 className="mt-1 text-2xl font-semibold">
+            {can(persona, "see_all_rows") ? "מסך אימות" : "מסך עמלות"} · עמלות {entity === "liba" ? "ליבה" : "שמש"}
+          </h1>
         </div>
         <div className="flex gap-2">
           {MONTHS.map((item) => (
@@ -91,6 +93,7 @@ export function CommissionsScreen() {
         <Glass>
           <p className="text-[11px] text-muted-foreground">{can(persona, "see_all_rows") ? "עמלות הנציגים" : "העמלה שלי"}</p>
           <p className="mt-2 text-3xl"><CountUp value={report.personalTotal} text={formatIls} /></p>
+          {!can(persona, "see_all_rows") && report.personalTotal > 0 ? <p className="mt-2 text-sm font-semibold">כל הכבוד</p> : null}
         </Glass>
         {report.showOverride && report.override ? (
           <Glass>
@@ -141,33 +144,34 @@ export function CommissionsScreen() {
         <table className="w-full min-w-[52rem] text-right text-sm">
           <thead className="text-[11px] text-muted-foreground">
             <tr>
-              <th className="px-2 py-2 font-medium">לקוח</th>
-              <th className="px-2 py-2 font-medium">נציג</th>
-              <th className="px-2 py-2 font-medium">גבייה כולל מע״מ</th>
-              <th className="px-2 py-2 font-medium">לפני מע״מ / פרמיה</th>
-              <th className="px-2 py-2 font-medium">שיעור</th>
-              <th className="px-2 py-2 font-medium">עמלה</th>
-              <th className="px-2 py-2 font-medium">מקור</th>
+              <th className="px-2 py-2 font-medium">שם הלקוח</th>
+              {can(persona, "see_all_rows") ? <th className="px-2 py-2 font-medium">נציג</th> : null}
+              <th className="px-2 py-2 font-medium">תעודת זהות</th>
+              <th className="px-2 py-2 font-medium">סכום שנגבה כולל מע״מ</th>
+              <th className="px-2 py-2 font-medium">סכום לפני מע״מ</th>
+              <th className="px-2 py-2 font-medium">המדרגה</th>
+              <th className="px-2 py-2 font-medium">האחוז</th>
+              <th className="px-2 py-2 font-medium">העמלה על העסקה</th>
+              {can(persona, "see_all_rows") ? <th className="px-2 py-2 font-medium">שורת מקור</th> : null}
             </tr>
           </thead>
           <tbody>
             {report.lines.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-2 py-8 text-center text-muted-foreground">אין שורות בישות ובחודש האלה.</td>
+                <td colSpan={9} className="px-2 py-8 text-center text-muted-foreground">אין שורות בישות ובחודש האלה.</td>
               </tr>
             ) : null}
             {report.lines.map((line) => (
               <tr key={line.rowId} className="border-t border-black/5 align-top">
-                <td className="px-2 py-3">
-                  <p className="font-medium">{line.customer}</p>
-                  <p className="text-xs text-muted-foreground" dir="ltr">{maskId(line.idLast4)}</p>
-                </td>
-                <td className="px-2 py-3">{REP_LABEL[line.repKey]}</td>
+                <td className="px-2 py-3 font-medium">{line.customer}</td>
+                {can(persona, "see_all_rows") ? <td className="px-2 py-3">{REP_LABEL[line.repKey]}</td> : null}
+                <td className="px-2 py-3" dir="ltr">{maskId(line.idLast4)}</td>
                 <td className="px-2 py-3">{line.kind === "insurance" ? "—" : formatIls(line.grossInclVat)}</td>
                 <td className="px-2 py-3">{formatIls(line.netExVat)}</td>
+                <td className="px-2 py-3">{line.reason.includes("מדרגה") ? "שולית" : "קבועה"}</td>
                 <td className="px-2 py-3">{line.rateLabel}</td>
                 <td className="px-2 py-3 font-semibold">{formatIls(line.commission)}</td>
-                <td className="px-2 py-3">
+                {can(persona, "see_all_rows") ? <td className="px-2 py-3">
                   <p>{line.sourceRef}</p>
                   <div className="mt-1 flex flex-wrap gap-1">
                     <Pill tone={line.invoiceStatus === "matched" ? "ok" : line.invoiceStatus === "mismatch" ? "bad" : "neutral"}>
@@ -176,7 +180,7 @@ export function CommissionsScreen() {
                     {line.gap ? <Pill tone="warn">פער מול האקסל {formatIls(line.gap)}</Pill> : null}
                   </div>
                   <p className="mt-1 text-[11px] text-muted-foreground">{line.reason}</p>
-                </td>
+                </td> : null}
               </tr>
             ))}
           </tbody>

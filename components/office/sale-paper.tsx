@@ -17,9 +17,11 @@ import {
 export function SalePaper({
   extras,
   onChange,
+  page,
 }: {
   extras: SaleFormExtras | undefined;
   onChange: (next: SaleFormExtras) => void;
+  page: 1 | 2 | 3 | 4;
 }) {
   if (!extras) return null;
   const set = (partial: Partial<SaleFormExtras>) => onChange({ ...extras, ...partial });
@@ -31,8 +33,8 @@ export function SalePaper({
 
   return (
     <>
-      <Glass>
-        <h2 className="font-semibold">חברות סוכן, עד שלוש</h2>
+      {page === 1 ? <Glass>
+        <h2 className="font-semibold">1א. מספרי סוכן, עד 3 חברות</h2>
         <div className="mt-3 grid gap-3">
           {extras.agents.map((row, index) => (
             <div key={index} className="grid gap-2 sm:grid-cols-3">
@@ -57,10 +59,9 @@ export function SalePaper({
         <button type="button" className="mt-3 text-sm font-semibold" disabled={extras.agents.length >= MAX_AGENTS} onClick={() => set({ agents: [...extras.agents, { insurer: "", agentNumber: "", products: "" }] })}>
           הוסף חברה
         </button>
-      </Glass>
-
-      <Glass>
-        <h2 className="font-semibold">בן או בת זוג, ילדים ומוטבים</h2>
+      </Glass> : null}
+      {page === 1 ? <Glass>
+        <h2 className="font-semibold">1ג. בן/בת זוג, ילדים ומוטבים</h2>
         <p className="mt-1 text-xs text-muted-foreground">עד {MAX_CHILDREN} ילדים. לילד אין חובת נייד, מצב משפחתי או עיסוק.</p>
         <ul className="mt-3 space-y-3">
           {extras.insureds.map((row, index) => (
@@ -106,10 +107,9 @@ export function SalePaper({
             }} />
           </div>
         ))}
-      </Glass>
-
-      <Glass>
-        <h2 className="font-semibold">שעבוד</h2>
+      </Glass> : null}
+      {page === 1 ? <Glass>
+        <h2 className="font-semibold">1ד. פרטי שעבוד</h2>
         <label className="mt-2 flex items-center gap-2 text-sm">
           <input type="checkbox" checked={extras.hasLien} onChange={(event) => set({ hasLien: event.target.checked })} />
           יש שעבוד
@@ -129,10 +129,9 @@ export function SalePaper({
           </div>
         ))}
         <button type="button" className="mt-3 text-sm font-semibold" onClick={() => set({ liens: [...extras.liens, blankLien()] })}>שעבוד נוסף</button>
-      </Glass>
-
-      <Glass>
-        <h2 className="font-semibold">החלטות, כיסוי ישן ומחירים</h2>
+      </Glass> : null}
+      {page === 1 ? <Glass>
+        <h2 className="font-semibold">1ה. החלטות לביצוע</h2>
         <div className="mt-3 grid gap-2">
           {Array.from({ length: DECISION_SLOTS }, (_, index) => (
             <input
@@ -148,7 +147,38 @@ export function SalePaper({
             />
           ))}
         </div>
-        <h3 className="mt-4 text-sm font-semibold">כיסויים קיימים</h3>
+      </Glass> : null}
+      {page === 2 ? <Glass>
+        <h2 className="font-semibold">2. מצב ישן</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Field label="איך התקבל המידע" required>
+            <select className={fieldClass} value={extras.infoSource} onChange={(event) => set({ infoSource: event.target.value })}>
+              {["הר הביטוח", "פוליסה מהלקוח", "אתר חברת הביטוח", "אחר"].map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </Field>
+          <Field label="תוצאת הר הביטוח" required>
+            <select className={fieldClass} value={extras.harResult} onChange={(event) => set({ harResult: event.target.value as "" | "yes" | "no" })}>
+              <option value="">בחירה</option>
+              <option value="yes">יש כיסוי</option>
+              <option value="no">אין כיסוי</option>
+            </select>
+          </Field>
+          <Field label="שיווק יזום" required>
+            <select className={fieldClass} value={extras.proactive} onChange={(event) => set({ proactive: event.target.value as "" | "yes" | "no" })}>
+              <option value="">בחירה</option>
+              <option value="yes">כן</option>
+              <option value="no">לא</option>
+            </select>
+          </Field>
+          <Field label="ביטול תקופת אכשרה" required>
+            <select className={fieldClass} value={extras.waitingWaiver} onChange={(event) => set({ waitingWaiver: event.target.value as "" | "yes" | "no" })}>
+              <option value="">בחירה</option>
+              <option value="yes">כן</option>
+              <option value="no">לא</option>
+            </select>
+          </Field>
+        </div>
+        <h3 className="mt-4 text-sm font-semibold">כיסויים קיימים לפני התאמת צרכים</h3>
         {extras.oldCovers.map((row, index) => (
           <label key={index} className="mt-2 flex items-center justify-between gap-2 text-sm">
             <span>{row.company} · {row.coverage} · {row.policy}</span>
@@ -162,7 +192,13 @@ export function SalePaper({
             </span>
           </label>
         ))}
-        <h3 className="mt-4 text-sm font-semibold">מחיר אחרי הנחה מחושב</h3>
+      </Glass> : null}
+      {page === 3 ? <Glass>
+        <h2 className="font-semibold">3. מצב חדש (השוואה)</h2>
+        <Field label="תשלום חודשי חדש">
+          <input className={fieldClass} dir="ltr" value={extras.newMonthly} onChange={(event) => set({ newMonthly: event.target.value })} />
+        </Field>
+        <h3 className="mt-4 text-sm font-semibold">מחירים לפני ואחרי הנחה. האחרי מחושב.</h3>
         {extras.prices.map((row, index) => (
           <p key={index} className="mt-2 text-sm">
             {row.company} {row.product}: {row.before} פחות {row.discountPct}% = {priceAfter(row.before, row.discountPct)}
@@ -178,7 +214,19 @@ export function SalePaper({
             }} />
           ))}
         </div>
-      </Glass>
+      </Glass> : null}
+      {page === 4 ? <Glass>
+        <h2 className="font-semibold">4. משלם, הוראת קבע וחתימה</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Field label="שם בעל הכרטיס"><input className={fieldClass} value={extras.payerName} onChange={(event) => set({ payerName: event.target.value })} /></Field>
+          <Field label="תוקף"><input className={fieldClass} dir="ltr" placeholder="MM/YY" value={extras.cardExpiry} onChange={(event) => set({ cardExpiry: event.target.value })} /></Field>
+          <Field label="בנק"><input className={fieldClass} value={extras.standingBank} onChange={(event) => set({ standingBank: event.target.value })} /></Field>
+          <Field label="סניף"><input className={fieldClass} value={extras.standingBranch} onChange={(event) => set({ standingBranch: event.target.value })} /></Field>
+          <Field label="שם בעל החשבון"><input className={fieldClass} value={extras.standingHolder} onChange={(event) => set({ standingHolder: event.target.value })} /></Field>
+          <Field label="רישיון סוכן"><input className={fieldClass} value={extras.agentLicense} onChange={(event) => set({ agentLicense: event.target.value })} /></Field>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">CVV לא נשמר. חתימה אחת מאשרת את כל העמודים.</p>
+      </Glass> : null}
     </>
   );
 }

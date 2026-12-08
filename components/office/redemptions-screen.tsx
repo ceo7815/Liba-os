@@ -77,7 +77,7 @@ export function RedemptionsScreen() {
     <>
       <header>
         <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">מסלול בלי הצעת מחיר</p>
-        <h1 className="mt-1 text-2xl font-semibold">פדיון בלחיצה אחת</h1>
+        <h1 className="mt-1 text-2xl font-semibold">טופס תפעול חדש שמש</h1>
         <p className="mt-2 text-sm text-muted-foreground">{card.message}. בחתימה אין אמצעי תשלום.</p>
       </header>
       <Glass className="flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export function RedemptionsScreen() {
       </Glass>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Glass>
-          <h2 className="font-semibold">טופס תפעול שמש</h2>
+          <h2 className="font-semibold">כותרת, לקוח ופעולה</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <Field label="שם פרטי" required>
               <input className={fieldClass} value={draft.firstName} onChange={(event) => setDraft({ ...draft, firstName: event.target.value })} />
@@ -99,6 +99,12 @@ export function RedemptionsScreen() {
             </Field>
             <Field label="תעודת זהות" required>
               <input className={fieldClass} value={draft.idNumber} onChange={(event) => setDraft({ ...draft, idNumber: event.target.value })} dir="ltr" />
+            </Field>
+            <Field label="תאריך לידה" required>
+              <input className={fieldClass} type="date" value={draft.dob} onChange={(event) => setDraft({ ...draft, dob: event.target.value })} />
+            </Field>
+            <Field label="נייד" required>
+              <input className={fieldClass} value={draft.mobile} onChange={(event) => setDraft({ ...draft, mobile: event.target.value })} dir="ltr" />
             </Field>
             <Field label="עיר" required>
               <input className={fieldClass} value={draft.city} onChange={(event) => setDraft({ ...draft, city: event.target.value })} />

@@ -66,7 +66,7 @@ export function DialerScreen() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">סימולציה · {voicenter.status().message}</p>
-          <h1 className="mt-1 text-2xl font-semibold">חייגן ולוח סטטוס</h1>
+          <h1 className="mt-1 text-2xl font-semibold">מסך תור החיוג</h1>
         </div>
         <div className="flex items-center gap-3">
           <PhaseTools onFail={gate.fail} />

@@ -53,11 +53,16 @@ test("the demo walk keeps override and entities apart", async () => {
     const manager = await text(page);
     assert.match(manager, /1,661/);
     assert.match(manager, /עמלת על/);
+    assert.match(manager, /שם הלקוח/);
+    assert.match(manager, /סכום שנגבה כולל מע״מ/);
+    assert.match(manager, /6,576\.27/);
     assert.doesNotMatch(manager, /דוח ביטוח דוגמה/);
 
     await page.goto(`${BASE}/office/commissions?as=shalev&entity=shemesh`, { waitUntil: "networkidle" });
     const rep = await text(page);
     assert.match(rep, /1,200/);
+    assert.match(rep, /מסך עמלות/);
+    assert.match(rep, /כל הכבוד/);
     assert.doesNotMatch(rep, /עמלת על/);
     assert.doesNotMatch(rep, /1,661/);
     assert.doesNotMatch(rep, /7,500/);
@@ -67,6 +72,22 @@ test("the demo walk keeps override and entities apart", async () => {
     assert.match(liba, /עמלות ליבה/);
     assert.doesNotMatch(liba, /דוח פדיונות דוגמה/);
     assert.doesNotMatch(liba, /1,661/);
+
+    await page.goto(`${BASE}/office/sales?as=shalev&entity=liba`, { waitUntil: "networkidle" });
+    const sale = await text(page);
+    assert.match(sale, /דף המכירה/);
+    assert.match(sale, /תאריך הגשת מכירה/);
+    assert.match(sale, /קמפיין פייסבוק\/אינסטגרם/);
+    await page.getByRole("tab", { name: "3. מצב חדש" }).click();
+    assert.match(await text(page), /השוואה להדפסה/);
+    await page.getByRole("tab", { name: "4. תשלום וחתימה" }).click();
+    assert.match(await text(page), /חתימה אחת מאשרת את כל העמודים/);
+
+    await page.goto(`${BASE}/office/dialer?as=shalev`, { waitUntil: "networkidle" });
+    assert.match(await text(page), /מסך תור החיוג/);
+
+    await page.goto(`${BASE}/office/redemptions?as=shalev&entity=shemesh`, { waitUntil: "networkidle" });
+    assert.match(await text(page), /טופס תפעול חדש שמש/);
 
     await page.goto(`${BASE}/office/sales?as=shalev&entity=shemesh`, { waitUntil: "networkidle" });
     assert.match(await text(page), /שייכת לליבה/);

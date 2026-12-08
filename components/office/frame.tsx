@@ -29,25 +29,25 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/office", label: "בית", icon: Landmark, audit: false, group: "היום" },
-  { href: "/office/dialer", label: "חייגן", icon: Phone, audit: false, group: "היום" },
-  { href: "/office/touchpoints", label: "נקודות מגע", icon: MessageCircle, audit: false, group: "היום" },
-  { href: "/office/coach", label: "מאמן", icon: Sparkles, audit: false, group: "היום" },
-  { href: "/office/sales", label: "מכירה", icon: ClipboardCheck, audit: false, group: "עבודה" },
+  { href: "/office/dialer", label: "תור החיוג", icon: Phone, audit: false, group: "היום" },
+  { href: "/office/touchpoints", label: "תור אישור הודעות", icon: MessageCircle, audit: false, group: "היום" },
+  { href: "/office/coach", label: "מאמן מכירות", icon: Sparkles, audit: false, group: "היום" },
+  { href: "/office/sales", label: "דף המכירה", icon: ClipboardCheck, audit: false, group: "עבודה" },
   { href: "/office/coverage", label: "הר הביטוח", icon: Shield, audit: false, group: "עבודה" },
   { href: "/office/redemptions", label: "פדיונות", icon: Receipt, audit: false, group: "עבודה" },
   { href: "/office/commissions", label: "עמלות", icon: Scale, audit: false, group: "כסף" },
-  { href: "/office/collections", label: "יתרות", icon: WalletCards, audit: false, group: "כסף" },
-  { href: "/office/sumit", label: "חבילות", icon: Send, audit: false, group: "כסף" },
-  { href: "/office/team", label: "צוות", icon: Users, audit: false, group: "היום" },
-  { href: "/office/numbers", label: "מספרים", icon: Phone, audit: false, group: "היום" },
-  { href: "/office/actions", label: "תור פעולה", icon: ClipboardCheck, audit: false, group: "עבודה" },
+  { href: "/office/collections", label: "דוח יתרות", icon: WalletCards, audit: false, group: "כסף" },
+  { href: "/office/sumit", label: "חבילות לרו״ח", icon: Send, audit: false, group: "כסף" },
+  { href: "/office/team", label: "דף צוות", icon: Users, audit: false, group: "היום" },
+  { href: "/office/numbers", label: "מספר עסקי", icon: Phone, audit: false, group: "היום" },
+  { href: "/office/actions", label: "הפעולה הבאה", icon: ClipboardCheck, audit: false, group: "עבודה" },
   { href: "/office/leads", label: "לידים", icon: MessageCircle, audit: false, group: "עבודה" },
-  { href: "/office/backup", label: "גיבוי", icon: Shield, audit: false, group: "מערכת" },
+  { href: "/office/backup", label: "שחזור מגיבוי", icon: Shield, audit: false, group: "מערכת" },
   { href: "/office/weekly", label: "דוח שבועי", icon: Send, audit: false, group: "כסף" },
   { href: "/office/costs", label: "עלות מעביד", icon: WalletCards, audit: false, group: "כסף" },
   { href: "/office/holidays", label: "חגים", icon: CalendarDays, audit: false, group: "היום" },
-  { href: "/office/roles", label: "תפקידים", icon: Users, audit: false, group: "מערכת" },
-  { href: "/office/audit", label: "יומן צפייה", icon: ShieldCheck, audit: true, group: "מערכת" },
+  { href: "/office/roles", label: "משתמשים והרשאות", icon: Users, audit: false, group: "מערכת" },
+  { href: "/office/audit", label: "יומן ביקורת", icon: ShieldCheck, audit: true, group: "מערכת" },
   { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false, group: "מערכת" },
 ] as const;
 
@@ -105,7 +105,7 @@ export function OfficeFrame({
   return (
     <div className="os-mesh flex h-dvh max-h-dvh min-h-0 overflow-hidden bg-background text-foreground">
       <Aurora />
-      <aside className="hidden w-[18.5rem] shrink-0 flex-col bg-transparent p-4 pe-3 lg:flex">
+      <aside className="hidden w-[18.5rem] shrink-0 flex-col bg-transparent p-4 pe-3 print:hidden lg:flex">
         <div className="side-glass flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] border border-black/[0.06] bg-white/70 shadow-card backdrop-blur-xl">
           <div className="px-5 pb-4 pt-7">
             <LogoBadge centered href="/office" className="w-full" />
@@ -166,7 +166,7 @@ export function OfficeFrame({
             </p>
             <p className="truncate text-sm font-semibold">{persona.name}</p>
           </div>
-          <div className="flex items-center gap-2 lg:hidden">
+          <div className="flex items-center gap-2 print:hidden lg:hidden">
             <EntitySwitch entity={entity} onChange={(value) => pushQuery({ entity: value })} />
             <PersonaSelect value={persona.id} onChange={(as) => pushQuery({ as })} compact />
           </div>
@@ -181,7 +181,7 @@ export function OfficeFrame({
             {children}
           </div>
         </main>
-        <nav className="fixed inset-x-0 bottom-0 z-30 overflow-x-auto border-t border-black/5 bg-white/90 px-2 py-2 backdrop-blur-xl lg:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-30 overflow-x-auto border-t border-black/5 bg-white/90 px-2 py-2 backdrop-blur-xl print:hidden lg:hidden">
           <ul className="flex min-w-max gap-1 text-[11px] font-medium">
             {links.map((item) => {
               const Icon = item.icon;
