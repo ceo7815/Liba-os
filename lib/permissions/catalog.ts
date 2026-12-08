@@ -30,6 +30,12 @@ export const PERMISSION_KEYS = [
   "shemesh.marketing",
   "shemesh.finance",
   "shemesh.sysadmin",
+  "office.home",
+  "office.audit",
+  "office.commissions",
+  "office.collections",
+  "office.sales",
+  "office.redemptions",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
@@ -231,6 +237,43 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
         key: "shemesh.sysadmin",
         label: "שמש — מערכת",
         description: "חיבורים ויומן גישה",
+      },
+    ],
+  },
+  {
+    id: "office",
+    label: "משרד",
+    description: "ניהול, עמלות ומכירה לליבה ולשמש",
+    permissions: [
+      {
+        key: "office.home",
+        label: "משרד — כניסה",
+        description: "כניסה למסכי הניהול והמכירה",
+      },
+      {
+        key: "office.audit",
+        label: "יומן ביקורת",
+        description: "צפייה ביומן הכניסות והמסכים",
+      },
+      {
+        key: "office.commissions",
+        label: "עמלות",
+        description: "אימות עמלות ונעילה חודשית",
+      },
+      {
+        key: "office.collections",
+        label: "גבייה",
+        description: "יתרות מעל ומתחת 90 יום",
+      },
+      {
+        key: "office.sales",
+        label: "מכירה",
+        description: "טופס תפעול, השוואה וערכת מסמכים",
+      },
+      {
+        key: "office.redemptions",
+        label: "פדיונות",
+        description: "מסלול פדיון וגביית שכר טרחה",
       },
     ],
   },

@@ -31,7 +31,8 @@ function isProtectedPath(pathname: string) {
     pathname.startsWith("/lead-control") ||
     pathname.startsWith("/interfaces") ||
     pathname.startsWith("/academy") ||
-    pathname.startsWith("/shemesh")
+    pathname.startsWith("/shemesh") ||
+    pathname.startsWith("/office")
   );
 }
 
@@ -45,6 +46,10 @@ export async function updateSession(request: NextRequest) {
     process.env.SHEMESH_LOCAL_DEMO === "1" &&
     (pathname === "/login" || pathname === "/shemesh" || pathname.startsWith("/shemesh/"))
   ) {
+    return NextResponse.next({ request });
+  }
+
+  if (process.env.OFFICE_LOCAL_DEMO === "1" && pathname.startsWith("/office")) {
     return NextResponse.next({ request });
   }
 
