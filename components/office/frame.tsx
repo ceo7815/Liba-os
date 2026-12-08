@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useMemo } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  ClipboardCheck,
+  Landmark,
+  LockKeyhole,
+  Receipt,
+  Scale,
+  ShieldCheck,
+  Users,
+  WalletCards,
+} from "lucide-react";
+import { Aurora } from "@/components/brand/aurora";
+import { LogoBadge } from "@/components/brand/logo-badge";
+import { recordOfficeView } from "@/components/office/session";
+import { can, PERSONAS, personaById, type OfficePersonaId } from "@/lib/office/roles";
+import type { Entity } from "@/lib/office/types";
+import type { Profile } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { href: "/office", label: "בית", icon: Landmark, audit: false },
+  { href: "/office/roles", label: "תפקידים", icon: Users, audit: false },
+  { href: "/office/audit", label: "יומן צפייה", icon: ShieldCheck, audit: true },
+  { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false },
+  { href: "/office/commissions", label: "עמלות", icon: Scale, audit: false },
+  { href: "/office/collections", label: "יתרות", icon: WalletCards, audit: false },
+  { href: "/office/sales", label: "מכירה", icon: ClipboardCheck, audit: false },
+  { href: "/office/redemptions", label: "פדיונות", icon: Receipt, audit: false },
+] as const;
+
+function parseEntity(value: string | null): Entity {
+  return value === "shemesh" ? "shemesh" : "liba";
+}
+
+export function OfficeFrame({
+  demo,
+  children,
+}: {
+  profile: Profile;
+  demo: boolean;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const params = useSearchParams();
+  const persona = personaById(params.get("as") as OfficePersonaId | null);
+  const entity = parseEntity(params.get("entity"));
+  const query = params.toString();
+
+  const links = useMemo(
+    () => NAV.filter((item) => (item.audit ? can(persona, "audit") : true)),
+    [persona],
+  );
+
+  useEffect(() => {
+    const screen = NAV.find((item) => item.href === pathname)?.label ?? pathname;
+    recordOfficeView({
+      id: `${persona.id}-${pathname}-${Date.now()}`,
+      at: new Date().toISOString(),
+      actor: persona.name,
+      role: persona.roleLabel,
+      entity,
+      screen,
+      subject: entity === "liba" ? "ליבה" : "שמש",
+      retentionUntil: "2033-12-08",
+    });
+  }, [pathname, persona.id, persona.name, persona.roleLabel, entity]);
+
+  function pushQuery(next: { as?: string; entity?: Entity }) {
+    const q = new URLSearchParams(params.toString());
+    if (next.as) q.set("as", next.as);
+    if (next.entity) q.set("entity", next.entity);
+    router.replace(`${pathname}?${q.toString()}`);
+  }
+
+  function href(path: string) {
+    return query ? `${path}?${query}` : path;
+  }
+
+  return (
+    <div className="os-mesh flex h-dvh max-h-dvh min-h-0 overflow-hidden bg-background text-foreground">
+      <Aurora />
+      <aside className="hidden w-[18.5rem] shrink-0 flex-col bg-transparent p-4 pe-3 lg:flex">
+        <div className="side-glass flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] border border-black/[0.06] bg-white/70 shadow-card backdrop-blur-xl">
+          <div className="px-5 pb-4 pt-7">
+            <LogoBadge centered href="/office" className="w-full" />
+            <p className="mt-3 text-center text-[11px] font-semibold tracking-[0.14em] text-muted-foreground">
+              ניהול ועמלות
+            </p>
+          </div>
+          <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3">
+            {links.map((item) => {
+              const active = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={href(item.href)}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors",
+                    active ? "nav-live" : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
+                  )}
+                >
+                  <Icon className="size-4" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="space-y-3 border-t border-black/5 px-4 py-4">
+            <PersonaSelect value={persona.id} onChange={(as) => pushQuery({ as })} />
+            <EntitySwitch entity={entity} onChange={(value) => pushQuery({ entity: value })} />
+          </div>
+        </div>
+      </aside>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex items-center justify-between gap-3 px-4 py-3 lg:px-8">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">
+              {entity === "liba" ? "ליבה" : "שמש"} · {persona.roleLabel}
+            </p>
+            <p className="truncate text-sm font-semibold">{persona.name}</p>
+          </div>
+          <div className="flex items-center gap-2 lg:hidden">
+            <EntitySwitch entity={entity} onChange={(value) => pushQuery({ entity: value })} />
+            <PersonaSelect value={persona.id} onChange={(as) => pushQuery({ as })} compact />
+          </div>
+          {demo ? (
+            <p className="hidden rounded-full bg-white/70 px-3 py-1 text-[11px] font-medium text-muted-foreground sm:block">
+              הדגמה על נתוני דוגמה
+            </p>
+          ) : null}
+        </header>
+        <main className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-24 pt-1 sm:px-6 lg:px-8 lg:pb-10">
+          <div key={`${pathname}-${persona.id}-${entity}`} className="enter mx-auto flex w-full max-w-6xl flex-col gap-4">
+            {children}
+          </div>
+        </main>
+        <nav className="fixed inset-x-0 bottom-0 z-30 overflow-x-auto border-t border-black/5 bg-white/90 px-2 py-2 backdrop-blur-xl lg:hidden">
+          <ul className="flex min-w-max gap-1 text-[11px] font-medium">
+            {links.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <li key={item.href}>
+                  <Link href={href(item.href)} className={cn("flex items-center gap-1.5 rounded-full px-3 py-2", active ? "bg-[#fff4cc]" : "text-muted-foreground")}>
+                    <Icon className="size-4" />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+function PersonaSelect({
+  value,
+  onChange,
+  compact = false,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  compact?: boolean;
+}) {
+  return (
+    <label className="block text-[11px] font-medium text-muted-foreground">
+      {compact ? null : "צופים בתור"}
+      <select
+        aria-label="בחירת תפקיד להדגמה"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(
+          "mt-1 w-full rounded-full border border-black/10 bg-white/80 px-3 py-2 text-sm font-semibold text-foreground",
+          compact && "mt-0 max-w-40",
+        )}
+      >
+        {PERSONAS.map((persona) => (
+          <option key={persona.id} value={persona.id}>
+            {persona.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function EntitySwitch({ entity, onChange }: { entity: Entity; onChange: (entity: Entity) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-1 rounded-full bg-[#f2f2f4] p-1 text-xs font-semibold">
+      {(["liba", "shemesh"] as const).map((value) => (
+        <button
+          key={value}
+          type="button"
+          onClick={() => onChange(value)}
+          className={cn(
+            "rounded-full px-2 py-1.5",
+            entity === value ? "bg-white shadow-sm" : "text-muted-foreground",
+          )}
+        >
+          {value === "liba" ? "ליבה" : "שמש"}
+        </button>
+      ))}
+    </div>
+  );
+}

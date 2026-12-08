@@ -31,5 +31,7 @@ export const config = {
     "/sales-tv",
     "/shemesh",
     "/shemesh/:path*",
+    "/office",
+    "/office/:path*",
   ],
 };

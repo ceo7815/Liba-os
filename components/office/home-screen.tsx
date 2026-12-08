@@ -1,0 +1,102 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowUpLeft, Scale, ShieldCheck, WalletCards } from "lucide-react";
+import { Glass, IconBadge, Pill } from "@/components/office/chrome";
+import { loadMfaOk } from "@/components/office/session";
+import { CountUp } from "@/components/ui/count-up";
+import { formatIls } from "@/lib/format/numbers";
+import { voicenter, VSIGN_LIMIT, VSIGN_USED } from "@/lib/office/adapters";
+import { can, personaById } from "@/lib/office/roles";
+import { ageDays, BALANCES, TARGETS } from "@/lib/office/seed";
+import type { Entity } from "@/lib/office/types";
+import { useEffect, useState } from "react";
+
+export function HomeScreen() {
+  const params = useSearchParams();
+  const persona = personaById(params.get("as"));
+  const entity: Entity = params.get("entity") === "shemesh" ? "shemesh" : "liba";
+  const query = params.toString();
+  const href = (path: string) => (query ? `${path}?${query}` : path);
+  const target = TARGETS[entity];
+  const ratio = Math.min(100, Math.round((target.collection / target.target) * 100));
+  const openOver = BALANCES.filter((row) => row.entity === entity && ageDays(row.openedOn) > 90 && row.collected < row.amount).length;
+  const dialer = voicenter.status();
+  const [mfa, setMfa] = useState(false);
+
+  useEffect(() => {
+    setMfa(loadMfaOk());
+  }, []);
+
+  return (
+    <>
+      <section className="kpi-hero kpi-cube enter grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
+        <div>
+          <p className="text-[11px] font-semibold">גבייה החודש מול היעד</p>
+          <p className="mt-2 text-4xl">
+            <CountUp value={target.collection} text={formatIls} />
+          </p>
+          <p className="mt-2 text-sm">מתוך יעד {formatIls(target.target)} · {entity === "liba" ? "ליבה" : "שמש"}</p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-black/10">
+            <div className="h-full rounded-full bg-[#1a1204]" style={{ width: `${ratio}%` }} />
+          </div>
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold">רווח נקי של החודש</p>
+          <p className="mt-2 text-4xl">
+            <CountUp value={can(persona, "see_company_profit") ? target.profit : 0} text={formatIls} />
+          </p>
+          <p className="mt-2 text-sm">
+            {can(persona, "see_company_profit")
+              ? "מספר הדגמה. זה לא דוח הרווח וההפסד הקיים"
+              : "רווח החברה לא מוצג בתפקיד הזה"}
+          </p>
+        </div>
+      </section>
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Link href={href("/office/commissions")} className="block">
+          <Glass index={1} className="h-full">
+            <IconBadge icon={Scale} tone="sun" />
+            <h2 className="mt-4 text-lg font-semibold">אימות עמלות</h2>
+            <p className="mt-1 text-sm text-muted-foreground">דצמבר 2026, מול שורות המקור, עם נעילה אחרי שי ונדב.</p>
+          </Glass>
+        </Link>
+        <Link href={href("/office/collections")} className="block">
+          <Glass index={2} className="h-full">
+            <IconBadge icon={WalletCards} tone="coral" />
+            <h2 className="mt-4 text-lg font-semibold">יתרות פתוחות</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{openOver} תיקים מעל 90 יום בישות הזו.</p>
+          </Glass>
+        </Link>
+        <Link href={href(entity === "shemesh" ? "/office/redemptions" : "/office/sales")} className="block">
+          <Glass index={3} className="h-full">
+            <IconBadge icon={ArrowUpLeft} tone="teal" />
+            <h2 className="mt-4 text-lg font-semibold">{entity === "shemesh" ? "פדיון בלחיצה" : "מכירה בשיחה"}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {entity === "shemesh" ? "ערכת קופה בלי אמצעי תשלום בחתימה." : "השוואה מיידית, שלמות, ואז החתמה מדומה."}
+            </p>
+          </Glass>
+        </Link>
+        <Link href={href("/office/security")} className="block">
+          <Glass index={4} className="h-full">
+            <IconBadge icon={ShieldCheck} tone="violet" />
+            <h2 className="mt-4 text-lg font-semibold">כניסה דו־שלבית</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {mfa ? "האימות המקומי אושר במכשיר הזה." : "TOTP מקומי. אין שליחת SMS."}
+            </p>
+          </Glass>
+        </Link>
+      </div>
+
+      <Glass index={5}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Pill tone="warn">שלב 2 עוד לא באוויר</Pill>
+          <Pill>{dialer.message}</Pill>
+          <Pill tone="neutral">VSign {VSIGN_USED} מתוך {VSIGN_LIMIT} · רק תנאי חיתום</Pill>
+        </div>
+      </Glass>
+    </>
+  );
+}
