@@ -112,6 +112,13 @@ create index if not exists mgmt_view_log_actor_idx
 create index if not exists sales_cases_entity_idx
   on public.sales_cases (entity, kind);
 
+-- Natural keys for a later import. Re-running this file does not duplicate them.
+create unique index if not exists comm_source_rows_dedupe_idx
+  on public.comm_source_rows (entity, month_key, rep_key, id_last4, kind, occurred_on, source_ref);
+
+create unique index if not exists comm_open_balances_dedupe_idx
+  on public.comm_open_balances (entity, rep_key, id_last4, opened_on, amount);
+
 create or replace function public.mgmt_has_entity(target_entity text)
 returns boolean
 language sql

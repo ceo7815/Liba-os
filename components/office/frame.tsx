@@ -13,6 +13,7 @@ import {
   Receipt,
   Scale,
   Shield,
+  FileSpreadsheet,
   ShieldCheck,
   Sparkles,
   Users,
@@ -48,6 +49,8 @@ const NAV = [
   { href: "/office/costs", label: "עלות מעביד", icon: WalletCards, audit: false, group: "כסף" },
   { href: "/office/holidays", label: "חגים", icon: CalendarDays, audit: false, group: "היום" },
   { href: "/office/roles", label: "משתמשים והרשאות", icon: Users, audit: false, group: "מערכת" },
+  { href: "/office/readiness", label: "מוכנות דגלים", icon: ShieldCheck, audit: false, principal: true, group: "מערכת" },
+  { href: "/office/import", label: "ייבוא יבש", icon: FileSpreadsheet, audit: false, principal: true, group: "מערכת" },
   { href: "/office/audit", label: "יומן ביקורת", icon: ShieldCheck, audit: true, group: "מערכת" },
   { href: "/office/security", label: "אימות", icon: LockKeyhole, audit: false, group: "מערכת" },
 ] as const;
@@ -75,7 +78,11 @@ export function OfficeFrame({
   const query = params.toString();
 
   const links = useMemo(
-    () => NAV.filter((item) => (item.audit ? can(persona, "audit") : true)),
+    () =>
+      NAV.filter((item) => {
+        if ("principal" in item && item.principal && persona.role !== "principal") return false;
+        return item.audit ? can(persona, "audit") : true;
+      }),
     [persona],
   );
 
