@@ -56,7 +56,7 @@ export function TariffScreen() {
         <Glass key={family.id}>
           <h2 className="font-semibold">{family.title}</h2>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-right text-sm">
+            <table className="w-full min-w-[40rem] text-right text-sm" aria-label={family.title}>
               <thead className="text-[11px] text-muted-foreground">
                 <tr>
                   <th className="px-2 py-2 font-medium">חברה</th>
@@ -68,7 +68,7 @@ export function TariffScreen() {
               </thead>
               <tbody>
                 {book.rows.filter((row) => row.family === family.id).map((row) => (
-                  <tr key={row.id} className="border-t border-black/5">
+                  <tr key={row.id} className="border-t border-black/5" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 72px" }}>
                     <td className="px-2 py-2">{row.company}</td>
                     <td className="px-2 py-2">{row.product}</td>
                     {TARIFF_COLUMNS.map((column) => {

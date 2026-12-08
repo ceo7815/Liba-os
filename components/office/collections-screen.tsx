@@ -4,40 +4,38 @@ import { useSearchParams } from "next/navigation";
 import { Glass, Pill } from "@/components/office/chrome";
 import { formatIls } from "@/lib/format/numbers";
 import { maskId } from "@/lib/office/mask";
-import { can, personaById } from "@/lib/office/roles";
-import { ageDays, BALANCES, REP_LABEL } from "@/lib/office/seed";
+import { personaById } from "@/lib/office/roles";
+import { ageDays, balanceBucket, isOpenBalance, REP_LABEL } from "@/lib/office/seed";
+import { visibleBalances } from "@/lib/office/visibility";
 import type { BalanceRow, Entity } from "@/lib/office/types";
 
 function view(row: BalanceRow) {
   const age = ageDays(row.openedOn);
   const mismatch = row.markedPaid && row.collected !== row.amount;
-  const closed = row.markedPaid && !mismatch;
-  return { age, mismatch, closed, bucket: age > 90 ? "over" : "under" };
+  return { age, mismatch, closed: !isOpenBalance(row), bucket: balanceBucket(row.openedOn) };
 }
 
 export function CollectionsScreen() {
   const params = useSearchParams();
   const persona = personaById(params.get("as"));
   const entity: Entity = params.get("entity") === "shemesh" ? "shemesh" : "liba";
-  const rows = BALANCES.filter((row) => row.entity === entity).filter((row) =>
-    can(persona, "see_all_rows") ? true : row.repKey === persona.repKey,
-  );
-  const open = rows.filter((row) => !view(row).closed);
-  const over = open.filter((row) => view(row).bucket === "over");
-  const under = open.filter((row) => view(row).bucket === "under");
+  const rows = visibleBalances(persona, entity);
+  const open = rows.filter((row) => isOpenBalance(row));
+  const over = open.filter((row) => balanceBucket(row.openedOn) === "over");
+  const under = open.filter((row) => balanceBucket(row.openedOn) === "within");
 
   return (
     <>
       <header>
         <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">סעיף 5</p>
-        <h1 className="mt-1 text-2xl font-semibold">יתרות {entity === "liba" ? "ליבה" : "שמש"}</h1>
+        <h1 className="mt-1 text-2xl font-semibold">דוח יתרות {entity === "liba" ? "ליבה" : "שמש"}</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           שורה שסומנה שולם והסכום לא תואם נשארת לבדיקה ולא נסגרת. הייבוא כאן הוא דוגמה, בלי לגעת במפרשרי האקסל הקיימים.
         </p>
       </header>
       <div className="grid gap-3 sm:grid-cols-2">
         <Bucket title="מעל 90 יום" rows={over} tone="bad" />
-        <Bucket title="מתחת ל־90 יום" rows={under} tone="sun" />
+        <Bucket title="עד 90 יום" rows={under} tone="sun" />
       </div>
     </>
   );

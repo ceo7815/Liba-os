@@ -135,7 +135,7 @@ export function OfficeFrame({
                             active ? "nav-live" : "text-muted-foreground hover:bg-white/70 hover:text-foreground",
                           )}
                         >
-                          <Icon className="size-4" />
+                          <Icon className="size-4" aria-hidden="true" />
                           {item.label}
                         </Link>
                       );
@@ -190,7 +190,7 @@ export function OfficeFrame({
               return (
                 <li key={item.href}>
                   <Link href={href(item.href)} className={cn("flex items-center gap-1.5 rounded-full px-3 py-2", active ? "bg-[#fff4cc]" : "text-muted-foreground")}>
-                    <Icon className="size-4" />
+                    <Icon className="size-4" aria-hidden="true" />
                     {item.label}
                   </Link>
                 </li>

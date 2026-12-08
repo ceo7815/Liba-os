@@ -32,7 +32,7 @@ export function AuditScreen() {
   if (!can(persona, "audit")) {
     return (
       <Glass>
-        <h1 className="text-xl font-semibold">יומן הצפייה סגור</h1>
+        <h1 className="text-xl font-semibold">יומן הביקורת סגור</h1>
         <p className="mt-2 text-sm text-muted-foreground">היומן גלוי לשי, לנדב ולרעות. הצפייה עצמה נרשמת גם כשנציג נכנס למסך.</p>
       </Glass>
     );
@@ -44,7 +44,7 @@ export function AuditScreen() {
     <>
       <header>
         <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">נשמר שבע שנים</p>
-        <h1 className="mt-1 text-2xl font-semibold">יומן צפייה</h1>
+        <h1 className="mt-1 text-2xl font-semibold">יומן ביקורת</h1>
         <p className="mt-2 text-sm text-muted-foreground">כל כניסה למסך במודול נרשמת. בהדגמה זה נשמר בדפדפן, לא במסד.</p>
       </header>
       <div className="grid gap-3">

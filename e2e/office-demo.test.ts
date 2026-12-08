@@ -123,6 +123,15 @@ test("the demo walk keeps override and entities apart", async () => {
     await page.goto(`${BASE}/office/redemptions?as=shalev&entity=liba`, { waitUntil: "networkidle" });
     assert.match(await text(page), /שייכים לשמש/);
 
+    await page.goto(`${BASE}/office/collections?as=shalev&entity=liba`, { waitUntil: "networkidle" });
+    const balances = await text(page);
+    assert.match(balances, /דוח יתרות ליבה/);
+    assert.doesNotMatch(balances, /לקוח לדוגמה ז/);
+    assert.doesNotMatch(balances, /לקוח לדוגמה ב/);
+
+    await page.goto(`${BASE}/office/sumit?as=shalev&entity=liba`, { waitUntil: "networkidle" });
+    assert.doesNotMatch(await text(page), /חבילת הכנסות/);
+
     await page.goto(`${BASE}/office/audit?as=shalev`, { waitUntil: "networkidle" });
     assert.match(await text(page), /סגור/);
 

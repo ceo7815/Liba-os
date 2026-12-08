@@ -252,7 +252,7 @@ export const PERMISSION_CATEGORIES: PermissionCategory[] = [
       },
       {
         key: "office.audit",
-        label: "יומן צפייה",
+        label: "יומן ביקורת",
         description: "צפייה ביומן הכניסות והמסכים",
       },
       {

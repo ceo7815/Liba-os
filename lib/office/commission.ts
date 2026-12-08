@@ -207,6 +207,10 @@ export function buildMonthReport(rows: SourceRow[], entity: Entity, month: strin
 
     if (row.kind === "insurance") {
       const premium = row.monthlyPremium ?? 0;
+      if (!Number.isFinite(premium) || premium < 0) {
+        lines.push(blankLine(row, { reason: "פרמיה חודשית חסרה. אין מכפיל ואין עמלה" }));
+        continue;
+      }
       const multiplier = insuranceMultiplier(premium);
       const commission = insuranceCommission(premium);
       lines.push(
@@ -218,6 +222,15 @@ export function buildMonthReport(rows: SourceRow[], entity: Entity, month: strin
           reason: "מכפיל על פרמיה חודשית פעילה, פעם אחת. בלי חלוקה ב־1.18",
           slices: [{ gross: premium, rate: multiplier, commission }],
           gap: lineGap(commission, row.excelCommission),
+        }),
+      );
+      continue;
+    }
+
+    if (!Number.isFinite(row.grossInclVat) || row.grossInclVat <= 0) {
+      lines.push(
+        blankLine(row, {
+          reason: "סכום גבייה לא חיובי. לא נכנס למדרגה ולא לעמלה",
         }),
       );
       continue;

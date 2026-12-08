@@ -13,8 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import { formatIls } from "@/lib/format/numbers";
 import { maskId } from "@/lib/office/mask";
-import { can, canSeeRep, personaById } from "@/lib/office/roles";
-import { FEES, PACKAGES, approvePackage, preparePackage, type SumitPackage } from "@/lib/office/sumit";
+import { personaById } from "@/lib/office/roles";
+import { canSeePackages, visibleFees } from "@/lib/office/visibility";
+import { PACKAGES, approvePackage, preparePackage, type SumitPackage } from "@/lib/office/sumit";
 import type { Entity } from "@/lib/office/types";
 
 const STATUS = { draft: "טיוטה", approved: "אושר", ready: "מוכן לשליחה ידנית" };
@@ -26,12 +27,12 @@ export function SumitScreen() {
   const gate = useDemoPhase(`${persona.id}:${entity}:sumit`);
   const [packages, setPackages] = useState(PACKAGES);
   const [notice, setNotice] = useState("");
-  const finance = can(persona, "see_company_profit");
+  const finance = canSeePackages(persona);
   const rows = useMemo(
     () => packages.filter((item) => item.entity === entity),
     [packages, entity],
   );
-  const fees = FEES.filter((item) => item.entity === entity && canSeeRep(persona, item.repKey));
+  const fees = visibleFees(persona, entity);
   const who = persona.id === "shai" ? "shai" : persona.id === "nadav" ? "nadav" : null;
 
   function approve(pkg: SumitPackage) {

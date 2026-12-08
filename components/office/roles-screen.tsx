@@ -7,7 +7,7 @@ const ROWS: { id: OfficeCapability; label: string }[] = [
   { id: "see_all_rows", label: "כל הנציגים" },
   { id: "see_override", label: "עמלת על" },
   { id: "approve_lock", label: "אישור נעילת חודש" },
-  { id: "audit", label: "יומן צפייה" },
+  { id: "audit", label: "יומן ביקורת" },
   { id: "see_company_profit", label: "רווח החברה" },
   { id: "collections", label: "יתרות" },
   { id: "sales", label: "טופס מכירה" },
@@ -23,9 +23,9 @@ export function RolesScreen() {
     <>
       <header>
         <p className="text-[11px] font-semibold tracking-[0.16em] text-muted-foreground">סעיף 2 באפיון</p>
-        <h1 className="mt-1 text-2xl font-semibold">תפקידים והרשאות</h1>
+        <h1 className="mt-1 text-2xl font-semibold">משתמשים והרשאות</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          שי, נדב ורעות רואים את שתי הישויות. דורון רואה את עמלת העל שלו. נציג רואה רק את השורות שלו, והעמלת על לא מגיעה למסך שלו.
+          שי, נדב ורעות רואים את שתי הישויות. דורון רואה את עמלת העל שלו. נציג רואה רק את השורות שלו, ועמלת העל לא מגיעה למסך שלו.
         </p>
       </header>
       <Glass className="overflow-x-auto">

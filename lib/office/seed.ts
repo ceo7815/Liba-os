@@ -207,7 +207,18 @@ export const TARGETS: Record<Entity, { collection: number; target: number; profi
 export function ageDays(openedOn: string, today = DEMO_TODAY): number {
   const opened = Date.parse(`${openedOn}T00:00:00Z`);
   const now = Date.parse(`${today}T00:00:00Z`);
-  return Math.round((now - opened) / 86_400_000);
+  if (!Number.isFinite(opened) || !Number.isFinite(now)) return 0;
+  return Math.max(0, Math.round((now - opened) / 86_400_000));
+}
+
+/** Above 90 days is the late bucket. Exactly 90 stays in «עד 90 יום». */
+export function balanceBucket(openedOn: string, today = DEMO_TODAY): "over" | "within" {
+  return ageDays(openedOn, today) > 90 ? "over" : "within";
+}
+
+export function isOpenBalance(row: BalanceRow): boolean {
+  const mismatch = row.markedPaid && row.collected !== row.amount;
+  return !(row.markedPaid && !mismatch);
 }
 
 export type AuditEvent = {

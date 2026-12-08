@@ -9,7 +9,8 @@ import { CountUp } from "@/components/ui/count-up";
 import { formatIls } from "@/lib/format/numbers";
 import { voicenter, VSIGN_LIMIT, VSIGN_USED } from "@/lib/office/adapters";
 import { can, personaById } from "@/lib/office/roles";
-import { ageDays, BALANCES, TARGETS } from "@/lib/office/seed";
+import { balanceBucket, isOpenBalance, TARGETS } from "@/lib/office/seed";
+import { visibleBalances } from "@/lib/office/visibility";
 import type { Entity } from "@/lib/office/types";
 import { useEffect, useState } from "react";
 
@@ -21,7 +22,9 @@ export function HomeScreen() {
   const href = (path: string) => (query ? `${path}?${query}` : path);
   const target = TARGETS[entity];
   const ratio = Math.min(100, Math.round((target.collection / target.target) * 100));
-  const openOver = BALANCES.filter((row) => row.entity === entity && ageDays(row.openedOn) > 90 && row.collected < row.amount).length;
+  const openOver = visibleBalances(persona, entity).filter(
+    (row) => isOpenBalance(row) && balanceBucket(row.openedOn) === "over",
+  ).length;
   const dialer = voicenter.status();
   const [mfa, setMfa] = useState(false);
 
@@ -38,7 +41,14 @@ export function HomeScreen() {
             <CountUp value={target.collection} text={formatIls} />
           </p>
           <p className="mt-2 text-sm">מתוך יעד {formatIls(target.target)} · {entity === "liba" ? "ליבה" : "שמש"}</p>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-black/10">
+          <div
+            className="mt-4 h-2 overflow-hidden rounded-full bg-black/10"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={ratio}
+            aria-label="גבייה החודש מול היעד"
+          >
             <div className="h-full rounded-full bg-[#1a1204]" style={{ width: `${ratio}%` }} />
           </div>
         </div>
@@ -59,7 +69,7 @@ export function HomeScreen() {
         <Link href={href("/office/commissions")} className="block">
           <Glass index={1} className="h-full">
             <IconBadge icon={Scale} tone="sun" />
-            <h2 className="mt-4 text-lg font-semibold">אימות עמלות</h2>
+            <h2 className="mt-4 text-lg font-semibold">{can(persona, "see_all_rows") ? "מסך אימות" : "מסך עמלות"}</h2>
             <p className="mt-1 text-sm text-muted-foreground">דצמבר 2026, מול שורות המקור, עם נעילה אחרי שי ונדב.</p>
           </Glass>
         </Link>
@@ -73,7 +83,7 @@ export function HomeScreen() {
         <Link href={href(entity === "shemesh" ? "/office/redemptions" : "/office/sales")} className="block">
           <Glass index={3} className="h-full">
             <IconBadge icon={ArrowUpLeft} tone="teal" />
-            <h2 className="mt-4 text-lg font-semibold">{entity === "shemesh" ? "פדיון בלחיצה" : "מכירה בשיחה"}</h2>
+            <h2 className="mt-4 text-lg font-semibold">{entity === "shemesh" ? "טופס תפעול חדש שמש" : "דף המכירה"}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {entity === "shemesh" ? "ערכת קופה בלי אמצעי תשלום בחתימה." : "השוואה מיידית, שלמות, ואז החתמה מדומה."}
             </p>
@@ -94,7 +104,7 @@ export function HomeScreen() {
         <Link href={href("/office/dialer")} className="block">
           <Glass index={5} className="h-full">
             <IconBadge icon={Phone} tone="teal" />
-            <h2 className="mt-4 text-lg font-semibold">חייגן</h2>
+            <h2 className="mt-4 text-lg font-semibold">תור החיוג</h2>
             <p className="mt-1 text-sm text-muted-foreground">תור, סטטוס חי, והתראת הפסקה. בלי חיוג אמיתי.</p>
           </Glass>
         </Link>
@@ -108,14 +118,14 @@ export function HomeScreen() {
         <Link href={href("/office/coach")} className="block">
           <Glass index={7} className="h-full">
             <IconBadge icon={Sparkles} tone="sun" />
-            <h2 className="mt-4 text-lg font-semibold">מאמן</h2>
+            <h2 className="mt-4 text-lg font-semibold">מאמן מכירות</h2>
             <p className="mt-1 text-sm text-muted-foreground">טיוטת טיפ מספק מקומי, בלי מפתח.</p>
           </Glass>
         </Link>
         <Link href={href("/office/sumit")} className="block">
           <Glass index={8} className="h-full">
             <IconBadge icon={WalletCards} tone="green" />
-            <h2 className="mt-4 text-lg font-semibold">חבילות</h2>
+            <h2 className="mt-4 text-lg font-semibold">חבילות לרו״ח</h2>
             <p className="mt-1 text-sm text-muted-foreground">אישור שי ונדב. אין שליחה ל־SUMIT.</p>
           </Glass>
         </Link>

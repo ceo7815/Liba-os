@@ -73,6 +73,7 @@ export function CommissionsScreen() {
             <button
               key={item}
               type="button"
+              aria-pressed={month === item}
               onClick={() => openMonth(item)}
               className={`rounded-full px-3 py-1.5 text-sm font-semibold ${month === item ? "bg-[#1d1d1f] text-white" : "bg-white/80"}`}
             >
@@ -129,7 +130,14 @@ export function CommissionsScreen() {
           </div>
           {progress.nextAt ? (
             <>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#f2f2f4]">
+              <div
+                className="mt-3 h-2 overflow-hidden rounded-full bg-[#f2f2f4]"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={progress.nextAt}
+                aria-valuenow={Math.min(progress.gross, progress.nextAt)}
+                aria-label="התקדמות למדרגה הבאה"
+              >
                 <div className="h-full rounded-full bg-[#ffb000]" style={{ width: `${Math.min(100, (progress.gross / progress.nextAt) * 100)}%` }} />
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
@@ -141,7 +149,7 @@ export function CommissionsScreen() {
       ) : null}
 
       <Glass className="overflow-x-auto">
-        <table className="w-full min-w-[52rem] text-right text-sm">
+        <table className="w-full min-w-[52rem] text-right text-sm" aria-label="עסקאות העמלה">
           <thead className="text-[11px] text-muted-foreground">
             <tr>
               <th className="px-2 py-2 font-medium">שם הלקוח</th>
@@ -162,7 +170,7 @@ export function CommissionsScreen() {
               </tr>
             ) : null}
             {report.lines.map((line) => (
-              <tr key={line.rowId} className="border-t border-black/5 align-top">
+              <tr key={line.rowId} className="border-t border-black/5 align-top" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 64px" }}>
                 <td className="px-2 py-3 font-medium">{line.customer}</td>
                 {can(persona, "see_all_rows") ? <td className="px-2 py-3">{REP_LABEL[line.repKey]}</td> : null}
                 <td className="px-2 py-3" dir="ltr">{maskId(line.idLast4)}</td>
