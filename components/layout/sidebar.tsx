@@ -11,6 +11,7 @@ import {
   Contact,
   KeyRound,
   LayoutDashboard,
+  Landmark,
   BarChart3,
   Users,
   FileSpreadsheet,
@@ -46,6 +47,7 @@ import {
   CAMPAIGNS_PATH,
 } from "@/lib/sales-dashboard/access";
 import { canViewFormulas, FORMULAS_PATH } from "@/lib/formulas/access";
+import { canViewOffice } from "@/lib/office/access";
 import { LEAD_CONTROL_PATH } from "@/lib/lead-control/rules";
 import { activePath } from "@/lib/nav-path";
 import { canViewInterfaces, INTERFACES_PATH } from "@/lib/interfaces/access";
@@ -102,6 +104,7 @@ export function Sidebar({ profile, className }: SidebarProps) {
   const showAcademyTeam = canViewAcademyTeam(profile);
   const showAcademyManage = canManageAcademy(profile);
   const showAcademy = showAcademyLearn || showAcademyTeam || showAcademyManage;
+  const showOffice = canViewOffice(profile);
 
   const agentsActive = pathname === "/agents" || pathname.startsWith("/agents/");
   const vaultActive = pathname === "/vault" || pathname.startsWith("/vault/");
@@ -175,6 +178,15 @@ export function Sidebar({ profile, className }: SidebarProps) {
             tone="sun"
             active={pathname === "/dashboard"}
           />
+          {showOffice ? (
+            <NavItem
+              href="/office"
+              label="ניהול ועמלות"
+              icon={Landmark}
+              tone="sun"
+              active={pathname === "/office" || pathname.startsWith("/office/")}
+            />
+          ) : null}
           {showSalesDashboard ? (
             <NavItem
               href={LEAD_CONTROL_PATH}

@@ -547,6 +547,7 @@
 }
 
 .kpi-cube,
+.kpi-hero,
 .glass,
 .app-surface {
   border-radius: 20px;
@@ -1686,6 +1687,41 @@ button,
   }
 }
 
+#office-main h1 {
+  letter-spacing: -0.03em;
+}
+
+#office-main table {
+  font-variant-numeric: tabular-nums lining-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+#office-main thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgb(255 255 255 / 0.94);
+}
+
+#office-main th:first-child,
+#office-main td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: rgb(255 255 255 / 0.96);
+}
+
+#office-main thead th:first-child {
+  z-index: 3;
+}
+
+.tab-key[aria-pressed="true"]::after,
+.tab-key[aria-selected="true"]::after {
+  transform: scaleX(1);
+  background: #e0a000;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-auth-rise,
   .dash-enter,
@@ -1710,7 +1746,8 @@ button,
     stroke-dashoffset: 0 !important;
   }
 
-  .segment-thumb {
+  .segment-thumb,
+  .tab-key::after {
     transition: none;
   }
 
