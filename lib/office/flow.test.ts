@@ -124,6 +124,8 @@ test("a redemption kit blocks until the bank proof and fee agreement are on", ()
     taxForm: false,
     bituahDebt: "no",
     bituahSequence: "no",
+    notes: "",
+    actions: [],
   });
   assert.equal(checks.find((check) => check.id === "bank")?.ok, false);
 });

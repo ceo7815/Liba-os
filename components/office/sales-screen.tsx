@@ -17,7 +17,7 @@ import { remoteSigning, sms2010, VSIGN_LIMIT, VSIGN_USED } from "@/lib/office/ad
 import { coveragePortfolio } from "@/lib/office/coverage";
 import { checksFor, healthLight, surenseNote, type SaleDraft } from "@/lib/office/completeness";
 import { documentKit } from "@/lib/office/documents";
-import { ageOn, marketQuotes, OCCUPATIONS, recommend } from "@/lib/office/pricing";
+import { ageOn, marketQuotes, recommend } from "@/lib/office/pricing";
 import { loadTariffBook, NEEDS_TARIFF, type TariffBook } from "@/lib/office/tariff";
 import { personaById } from "@/lib/office/roles";
 import { demoExtras } from "@/lib/office/sale-form";

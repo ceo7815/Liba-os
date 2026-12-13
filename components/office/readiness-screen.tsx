@@ -16,7 +16,7 @@ export function ReadinessScreen({ checks, demoOn }: { checks: FlagReadiness[]; d
       />
       {demoOn ? (
         <Glass className="p-4 text-sm">
-          <Pill tone="gold">הדגמה מקומית</Pill>
+          <Pill tone="warn">הדגמה מקומית</Pill>
           <p className="mt-2">OFFICE_LOCAL_DEMO דולק. זה לא מצב עלייה לאוויר.</p>
         </Glass>
       ) : null}
@@ -25,7 +25,7 @@ export function ReadinessScreen({ checks, demoOn }: { checks: FlagReadiness[]; d
           <Glass key={item.id} className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-black">{item.label}</h2>
-              <Pill tone={item.ready ? "green" : "coral"}>{item.ready ? "מוכן" : "לא מוכן"}</Pill>
+              <Pill tone={item.ready ? "ok" : "bad"}>{item.ready ? "מוכן" : "לא מוכן"}</Pill>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               {item.flag}: {item.flagOn ? "דולק" : "כבוי"}. {item.note}
@@ -34,7 +34,7 @@ export function ReadinessScreen({ checks, demoOn }: { checks: FlagReadiness[]; d
               {item.credentials.map((credential) => (
                 <li key={credential.name} className="flex items-center justify-between gap-3">
                   <span className="font-mono text-xs">{credential.name}</span>
-                  <Pill tone={credential.present ? "green" : "coral"}>{credential.present ? "קיים" : "חסר"}</Pill>
+                  <Pill tone={credential.present ? "ok" : "bad"}>{credential.present ? "קיים" : "חסר"}</Pill>
                 </li>
               ))}
             </ul>
