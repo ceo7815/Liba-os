@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { LockKeyhole } from "lucide-react";
 import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { loadMfaOk, saveMfaOk } from "@/components/office/session";
-import { DEMO_TOTP_SECRET, totp, totpMatches } from "@/lib/office/mfa";
+import { DEMO_TOTP_SECRET, totpMatches } from "@/lib/office/mfa";
 import {
   Dialog,
   DialogContent,
@@ -15,25 +15,12 @@ import {
 
 export function SecurityScreen() {
   const [code, setCode] = useState("");
-  const [live, setLive] = useState("------");
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
     setOk(loadMfaOk());
-    let stop = false;
-    const tick = () => {
-      void totp(DEMO_TOTP_SECRET).then((next) => {
-        if (!stop) setLive(next);
-      });
-    };
-    tick();
-    const timer = window.setInterval(tick, 1000);
-    return () => {
-      stop = true;
-      window.clearInterval(timer);
-    };
   }, []);
 
   async function verify() {
@@ -63,9 +50,7 @@ export function SecurityScreen() {
             {ok ? <Pill tone="ok">אומת במכשיר הזה</Pill> : <Pill tone="warn">טרם אומת</Pill>}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">הקוד מתחלף כל 30 שניות. בהפעלה אמיתית הוא יופיע באפליקציית מאמת או ב־SMS, לא על המסך.</p>
-          <p className="mt-6 text-center text-5xl font-semibold tracking-[0.3em]" dir="ltr">
-            {live}
-          </p>
+          <p className="mt-6 text-sm font-medium">הקוד לא מוצג כאן.</p>
         </Glass>
         <Glass>
           <h2 className="text-lg font-semibold">אישור הקוד</h2>

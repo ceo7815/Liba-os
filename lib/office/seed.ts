@@ -221,6 +221,11 @@ export function isOpenBalance(row: BalanceRow): boolean {
   return !(row.markedPaid && !mismatch);
 }
 
+/** Open amount shown on a balance row and in that row's bucket total. */
+export function balanceDue(row: Pick<BalanceRow, "amount" | "collected">): number {
+  return row.amount - row.collected;
+}
+
 export type AuditEvent = {
   id: string;
   at: string;

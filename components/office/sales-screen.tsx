@@ -151,7 +151,7 @@ export function SalesScreen() {
 
   return (
     <>
-      <header>
+      <header className="relative z-20">
         <ScreenTitle icon={ClipboardCheck} kicker="טופס תפעול בשיחה" title="דף המכירה" detail={card.message} />
         <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="עמודי הטופס">
           {V2_PAGES.map((label, index) => {
@@ -162,7 +162,7 @@ export function SalesScreen() {
               type="button"
               role="tab"
               aria-selected={page === id}
-              className={`tab-key h-10 rounded-full px-4 text-sm font-semibold ${page === id ? "bg-[#1d1d1f] text-white" : "bg-white"}`}
+              className={`relative z-20 h-10 rounded-full px-4 text-sm font-semibold ${page === id ? "bg-[#1d1d1f] text-white" : "bg-white"}`}
               onClick={() => {
                 if (id > page && (checks.some((item) => !item.ok) || v2Gaps.length > 0)) return;
                 setPage(id);
@@ -187,7 +187,7 @@ export function SalesScreen() {
         )}
       </header>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div key={page} className="view-swap grid gap-4">
+        <div key={page} className="grid gap-4">
           <SaleV2Form page={page} form={v2} onChange={setV2} />
 
           {page === 1 ? <Glass>

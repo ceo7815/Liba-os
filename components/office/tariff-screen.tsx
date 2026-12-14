@@ -53,32 +53,27 @@ export function TariffScreen() {
           {book.edited ? " הטיוטה נשמרת רק בדפדפן הזה." : " תא ריק הוא תא שלא נקרא."}
         </p>
       </header>
-      {FAMILIES.map((family) => (
-        <Glass key={family.id}>
-          <h2 className="font-semibold">{family.title}</h2>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-right text-sm" aria-label={family.title}>
-              <thead className="text-[11px] text-muted-foreground">
-                <tr>
-                  <th className="px-2 py-2 font-medium">חברה</th>
-                  <th className="px-2 py-2 font-medium">מוצר</th>
-                  {TARIFF_COLUMNS.map((column) => (
-                    <th key={column.id} className="px-2 py-2 font-medium">{column.label}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {book.rows.filter((row) => row.family === family.id).map((row) => (
-                  <tr key={row.id} className="border-t border-black/5" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 72px" }}>
-                    <td className="px-2 py-2">{row.company}</td>
-                    <td className="px-2 py-2">{row.product}</td>
+      {FAMILIES.map((family) => {
+        const rows = book.rows.filter((row) => row.family === family.id);
+        return (
+          <Glass key={family.id}>
+            <h2 className="font-semibold">{family.title}</h2>
+            <ul className="mt-3 grid gap-3" aria-label={family.title}>
+              {rows.map((row) => (
+                <li key={row.id} className="rounded-2xl bg-white/70 p-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <p className="font-medium">{row.company}</p>
+                    <p className="text-sm text-muted-foreground">{row.product}</p>
+                  </div>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
                     {TARIFF_COLUMNS.map((column) => {
                       const value = row.cells[column.id];
                       return (
-                        <td key={column.id} className="px-2 py-2">
+                        <label key={column.id} className="block min-w-0 text-sm">
+                          <span className="text-[11px] font-medium text-muted-foreground">{column.label}</span>
                           {editable ? (
                             <input
-                              className={fieldClass}
+                              className={`${fieldClass} mt-1`}
                               dir="ltr"
                               inputMode="decimal"
                               aria-label={`${row.company} ${row.product} ${column.label}`}
@@ -87,19 +82,19 @@ export function TariffScreen() {
                               onChange={(event) => setCell(row.id, column.id, event.target.value)}
                             />
                           ) : (
-                            <span>{value == null ? NEEDS_TARIFF : formatIls(value)}</span>
+                            <p className="mt-1 font-medium">{value == null ? NEEDS_TARIFF : formatIls(value)}</p>
                           )}
-                          {value == null ? <span className="mt-1 block text-[11px] text-muted-foreground">{NEEDS_TARIFF}</span> : <span className="sr-only">{formatIls(value)}</span>}
-                        </td>
+                          {value == null ? <span className="mt-1 block text-[11px] text-muted-foreground">{NEEDS_TARIFF}</span> : null}
+                        </label>
                       );
                     })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Glass>
-      ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Glass>
+        );
+      })}
     </>
   );
 }

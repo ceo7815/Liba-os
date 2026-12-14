@@ -78,6 +78,17 @@ export function visiblePresence(rows: RepPresence[], persona: OfficePersona): Re
 
 export const DEMO_NOW_MINUTES = 11 * 60 + 30;
 
+const DIAL_STATUS_HE: Record<string, string> = {
+  NOTCALLED: "טרם חויג",
+  sandbox: "ארגז חול",
+  live: "שידור",
+};
+
+/** Hebrew label for a demo dial status. Vendor codes stay as returned when unknown. */
+export function dialStatusLabel(status: string): string {
+  return DIAL_STATUS_HE[status] ?? status;
+}
+
 export const QUEUE: QueueItem[] = [
   {
     id: "q1",

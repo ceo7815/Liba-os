@@ -47,6 +47,13 @@ export function sendDecision(item: Touchpoint, persona: OfficePersona): { ok: bo
   return { ok: true, reason: "אפשר לאשר טיוטה. אין שליחה אמיתית" };
 }
 
+/** Joins the decision to the follow-up sentence with a full stop when one is missing. */
+export function touchpointFollowup(reason: string): string {
+  const trimmed = reason.trim();
+  const stop = /[.!?]$/.test(trimmed) ? "" : ".";
+  return `${trimmed}${stop} שליחה אמיתית מחכה גם לנדב וגם לדגל.`;
+}
+
 export function visibleTouchpoints(items: Touchpoint[], persona: OfficePersona, entity: Entity): Touchpoint[] {
   return items.filter((item) => item.entity === entity && canSeeRep(persona, item.repKey));
 }

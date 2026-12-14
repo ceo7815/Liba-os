@@ -3,11 +3,10 @@
 import { useSearchParams } from "next/navigation";
 import { WalletCards } from "lucide-react";
 import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
-import { CountUp } from "@/components/ui/count-up";
 import { formatIls } from "@/lib/format/numbers";
 import { maskId } from "@/lib/office/mask";
 import { personaById } from "@/lib/office/roles";
-import { ageDays, balanceBucket, isOpenBalance, REP_LABEL } from "@/lib/office/seed";
+import { ageDays, balanceBucket, balanceDue, isOpenBalance, REP_LABEL } from "@/lib/office/seed";
 import { visibleBalances } from "@/lib/office/visibility";
 import type { BalanceRow, Entity } from "@/lib/office/types";
 
@@ -43,12 +42,12 @@ export function CollectionsScreen() {
 }
 
 function Bucket({ title, rows, tone }: { title: string; rows: BalanceRow[]; tone: "bad" | "sun" }) {
-  const total = rows.reduce((sum, row) => sum + (row.amount - row.collected), 0);
+  const total = rows.reduce((sum, row) => sum + balanceDue(row), 0);
   return (
     <Glass>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <Pill tone={tone}><CountUp value={total} text={formatIls} /> פתוח</Pill>
+        <Pill tone={tone}>{formatIls(total)} פתוח</Pill>
       </div>
       <ul className="mt-4 space-y-3">
         {rows.length === 0 ? <li className="text-sm text-muted-foreground">אין יתרה פתוחה.</li> : null}
@@ -61,7 +60,7 @@ function Bucket({ title, rows, tone }: { title: string; rows: BalanceRow[]; tone
                   <p className="font-medium">{row.customer}</p>
                   <p className="text-xs text-muted-foreground" dir="ltr">{maskId(row.idLast4)} · {REP_LABEL[row.repKey]}</p>
                 </div>
-                <p className="font-semibold">{formatIls(row.amount - row.collected)}</p>
+                <p className="font-semibold">{formatIls(balanceDue(row))}</p>
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 <Pill>{item.age} ימים</Pill>

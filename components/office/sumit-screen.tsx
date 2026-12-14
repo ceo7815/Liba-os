@@ -16,7 +16,7 @@ import { formatIls } from "@/lib/format/numbers";
 import { maskId } from "@/lib/office/mask";
 import { personaById } from "@/lib/office/roles";
 import { monthCollection } from "@/lib/office/tieout";
-import { canSeePackages, visibleFees } from "@/lib/office/visibility";
+import { canSeePackages, forEntity, visibleFees } from "@/lib/office/visibility";
 import { PACKAGES, approvePackage, preparePackage, type SumitPackage } from "@/lib/office/sumit";
 import type { Entity } from "@/lib/office/types";
 
@@ -30,10 +30,7 @@ export function SumitScreen() {
   const [packages, setPackages] = useState(PACKAGES);
   const [notice, setNotice] = useState("");
   const finance = canSeePackages(persona);
-  const rows = useMemo(
-    () => packages.filter((item) => item.entity === entity),
-    [packages, entity],
-  );
+  const rows = useMemo(() => forEntity(packages, entity), [packages, entity]);
   const fees = visibleFees(persona, entity);
   const who = persona.id === "shai" ? "shai" : persona.id === "nadav" ? "nadav" : null;
 
@@ -49,7 +46,7 @@ export function SumitScreen() {
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="relative z-20 flex flex-wrap items-end justify-between gap-3">
         <div>
           <ScreenTitle icon={Send} tone="green" kicker="ריווחית, Grow ו־SUMIT · מתאם מדומה" title="חבילות וגביית שכר טרחה" />
         </div>
@@ -61,7 +58,7 @@ export function SumitScreen() {
             <Glass>
               <h2 className="font-semibold">מה הרואה חשבון יקבל</h2>
               <p className="mt-2 text-sm text-muted-foreground">אותה גבייה שבבית ובדוח של יום ראשון. אין שליחה מכאן.</p>
-              <p className="mt-2 text-sm">ליבה {formatIls(monthCollection("liba"))} · שמש {formatIls(monthCollection("shemesh"))}</p>
+              <p className="mt-2 text-sm">{entity === "liba" ? "ליבה" : "שמש"} {formatIls(monthCollection(entity))}</p>
             </Glass>
             {rows.map((pkg) => (
               <Glass key={pkg.id}>

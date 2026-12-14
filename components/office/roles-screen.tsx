@@ -58,7 +58,7 @@ export function RolesScreen() {
       <Glass>
         <h2 className="text-base font-semibold">איך זה יישב על המשתמשים האמיתיים</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          אחרי החלת המיגרציה, כל אדם מקבל שורת <span dir="ltr">mgmt_memberships</span> עם ישות ותפקיד. בורר התפקיד כאן הוא רק להדגמה, והוא לא נכנס לחשבון של אדם אחר.
+          אחרי החלת המיגרציה, לכל אדם יש שיוך לישות ולתפקיד. בורר התפקיד כאן הוא רק להדגמה, והוא לא נכנס לחשבון של אדם אחר.
         </p>
       </Glass>
     </>

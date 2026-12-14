@@ -213,6 +213,56 @@ function balancesFromRows(rows: string[][], issues: ImportIssue[]): { balances: 
   return { balances, duplicateBalances };
 }
 
+const LIBA_DEALS = `ישות,חודש,נציג,לקוח,תעודת זהות,סוג,תאריך,סכום כולל מע״מ,פרמיה חודשית,מקור,מערכת,סטטוס חשבונית
+ליבה,2026-12,שלו,מיכל אברהם,7781,ביטוח,2026-12-05,0,2000,מערכת,ייבוא,לא תואם`;
+
+const LIBA_BALANCES = `ישות,נציג,לקוח,תעודת זהות,תאריך פתיחה,סכום,נגבה,סומן שולם
+ליבה,שלו,יעל דהן,6060,2026-07-20,3200,2800,כן`;
+
+const SHEMESH_DEALS = `ישות,חודש,נציג,לקוח,תעודת זהות,סוג,תאריך,סכום כולל מע״מ,פרמיה חודשית,מקור,מערכת,סטטוס חשבונית
+שמש,2026-12,שלו,נועה ברק,1234,פדיון,2026-12-03,11800,,מערכת,ייבוא,תואם`;
+
+const SHEMESH_BALANCES = `ישות,נציג,לקוח,תעודת זהות,תאריך פתיחה,סכום,נגבה,סומן שולם
+שמש,דורון,דנה לוי,4401,2026-12-06,9000,9000,כן`;
+
+/** Sample file for the entity on screen. The other entity is not in the text. */
+export function sampleOfficeCsv(entity: Entity): { deals: string; balances: string } {
+  return entity === "shemesh"
+    ? { deals: SHEMESH_DEALS, balances: SHEMESH_BALANCES }
+    : { deals: LIBA_DEALS, balances: LIBA_BALANCES };
+}
+
+function csvLines(csv: string): string[] {
+  return csv
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith("#"));
+}
+
+function issueMatchesEntity(csv: string, row: number, entity: Entity): boolean {
+  const line = csvLines(csv)[row - 1];
+  if (!line) return true;
+  const first = line.split(",")[0]?.trim() ?? "";
+  if (first === "ליבה" || first === "liba") return entity === "liba";
+  if (first === "שמש" || first === "shemesh") return entity === "shemesh";
+  return true;
+}
+
+/** Keeps the dry-run, then drops rows that belong to the other entity. */
+export function previewForEntity(dealsCsv: string, balancesCsv: string, entity: Entity): ImportPreview {
+  const preview = previewOfficeCsv(dealsCsv, balancesCsv);
+  const issues = preview.issues.filter((issue) =>
+    issueMatchesEntity(issue.sheet === "עסקאות" ? dealsCsv : balancesCsv, issue.row, entity),
+  );
+  return {
+    deals: preview.deals.filter((row) => row.entity === entity),
+    balances: preview.balances.filter((row) => row.entity === entity),
+    issues,
+    duplicateDeals: issues.filter((issue) => issue.sheet === "עסקאות" && issue.message.includes("כפולה")).length,
+    duplicateBalances: issues.filter((issue) => issue.sheet === "יתרות" && issue.message.includes("כפולה")).length,
+  };
+}
+
 /** Dry-run only. Nothing here writes to a database. */
 export function previewOfficeCsv(dealsCsv: string, balancesCsv: string): ImportPreview {
   const issues: ImportIssue[] = [];

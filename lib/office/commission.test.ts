@@ -45,6 +45,10 @@ test("insurance multiplier, appointment and clawback stay on the Liba book", () 
   assert.equal(report.lines.find((line) => line.rowId === "lb-yoed")?.gap, -100);
   assert.equal(report.lines.find((line) => line.rowId === "lb-appoint")?.commission, 0);
   assert.equal(report.lines.find((line) => line.rowId === "lb-claw")?.countsInTotal, false);
+  const counted = report.lines.filter((line) => line.countsInTotal).reduce((sum, line) => sum + line.commission, 0);
+  assert.equal(report.personalTotal, counted);
+  assert.equal(report.personalTotal, 17800);
+  assert.equal(buildMonthReport(SOURCE_ROWS, "liba", "2026-12").personalTotal, report.personalTotal);
 });
 
 test("a rep presentation has no override and no other people's rows", () => {

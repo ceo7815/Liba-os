@@ -3,8 +3,8 @@ import test from "node:test";
 import { applyApproval, buildMonthReport, presentReport } from "@/lib/office/commission";
 import { agorot } from "@/lib/office/money";
 import { personaById } from "@/lib/office/roles";
-import { balanceBucket, isOpenBalance, SOURCE_ROWS, BALANCES } from "@/lib/office/seed";
-import { canSeePackages, visibleBalances, visibleFees } from "@/lib/office/visibility";
+import { balanceBucket, balanceDue, isOpenBalance, SOURCE_ROWS, BALANCES } from "@/lib/office/seed";
+import { canSeePackages, forEntity, visibleBalances, visibleFees } from "@/lib/office/visibility";
 import type { SourceRow } from "@/lib/office/types";
 
 const shalev = personaById("shalev");
@@ -62,4 +62,11 @@ test("tiers ignore a non-positive collection and a lock does not reopen", () => 
   const marked = BALANCES.find((row) => row.id === "b4")!;
   assert.equal(isOpenBalance(marked), true);
   assert.equal(balanceBucket(marked.openedOn), "over");
+  const over = visibleBalances(personaById("shai"), "liba").filter(
+    (row) => isOpenBalance(row) && balanceBucket(row.openedOn) === "over",
+  );
+  const dues = over.map(balanceDue);
+  assert.deepEqual(dues, [400, 6600]);
+  assert.equal(dues.reduce((sum, due) => sum + due, 0), 7000);
+  assert.equal(forEntity(BALANCES, "liba").some((row) => row.entity === "shemesh"), false);
 });
