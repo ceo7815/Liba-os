@@ -20,6 +20,7 @@ import { holidayOn } from "@/lib/office/holidays";
 import { DEMO_TODAY } from "@/lib/office/types";
 import {
   DEMO_NOW_MINUTES,
+  dialStatusLabel,
   PRESENCE,
   QUEUE,
   STATUS_LABEL,
@@ -50,14 +51,16 @@ export function DialerScreen() {
   const [day, setDay] = useState(DEMO_TODAY);
   const [items, setItems] = useState(QUEUE);
   const [card, setCard] = useState<QueueItem | null>(null);
-  const [vendor, setVendor] = useState("ארגז חול · NOTCALLED");
+  const [vendor, setVendor] = useState(`${dialStatusLabel("sandbox")} · ${dialStatusLabel("NOTCALLED")}`);
   const queue = useMemo(() => visibleQueue(items, persona, entity), [items, persona, entity]);
   const people = visiblePresence(PRESENCE, persona);
   const alerts = people.filter((person) => person.status === "break" && breakAlert(person.minutes));
   const showAlert = alerts.length > 0 && (can(persona, "see_all_rows") || persona.role === "team_lead");
 
   function dial(item: QueueItem, outcome: DialOutcome) {
-    void officePlaceCall(item.id).then((result) => setVendor(`${result.mode} · ${result.dialStatus}${result.recording ? " · יש הקלטה" : ""}`));
+    void officePlaceCall(item.id).then((result) =>
+      setVendor(`${dialStatusLabel(result.mode)} · ${dialStatusLabel(result.dialStatus)}${result.recording ? " · יש הקלטה" : ""}`),
+    );
     const result = voicenter.simulate(outcome);
     const next = afterAttempt(item, outcome, now);
     setItems((current) => current.map((row) => (row.id === item.id ? next : row)));
@@ -66,14 +69,14 @@ export function DialerScreen() {
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="relative z-20 flex flex-wrap items-end justify-between gap-3">
         <ScreenTitle icon={Phone} tone="teal" kicker={`${voicenter.status().message} · ${vendor}`} title="מסך תור החיוג" />
         <div className="flex items-center gap-3">
           <PhaseTools onFail={gate.fail} />
-          <button type="button" className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold" onClick={() => setNow(now === DEMO_NOW_MINUTES ? 19 * 60 : DEMO_NOW_MINUTES)}>
+          <button type="button" className="relative z-20 h-10 rounded-full bg-white/80 px-3 text-xs font-semibold" onClick={() => setNow(now === DEMO_NOW_MINUTES ? 19 * 60 : DEMO_NOW_MINUTES)}>
             השעה {clock(now)}
           </button>
-          <button type="button" className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold" onClick={() => setDay(day === DEMO_TODAY ? "2026-04-02" : DEMO_TODAY)}>
+          <button type="button" className="relative z-20 h-10 rounded-full bg-white/80 px-3 text-xs font-semibold" onClick={() => setDay(day === DEMO_TODAY ? "2026-04-02" : DEMO_TODAY)}>
             {holidayOn(day) ? "חג, ממתין לאישור" : day}
           </button>
         </div>
@@ -115,7 +118,7 @@ export function DialerScreen() {
           {queue.map((item) => {
             const action = queueAction(item, now, day);
             return (
-              <Glass key={item.id} className="flex flex-wrap items-center justify-between gap-3 [content-visibility:auto]">
+              <Glass key={item.id} className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <IconBadge icon={Phone} tone="teal" />
                   <div>

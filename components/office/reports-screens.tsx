@@ -1,22 +1,32 @@
 "use client";
 
 import { CalendarDays, Send, WalletCards } from "lucide-react";
-import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
+import { Glass, IconBadge, Pill, ScreenTitle } from "@/components/office/chrome";
 import { formatIls } from "@/lib/format/numbers";
 import { costFromPayrollRow, SAMPLE_PAYROLL_ROWS } from "@/lib/office/employer-cost";
-import { HOLIDAYS, HOLIDAY_APPROVAL } from "@/lib/office/holidays";
-import { weeklyHtml } from "@/lib/office/weekly";
+import { HOLIDAYS } from "@/lib/office/holidays";
+import { buildWeeklyReport } from "@/lib/office/weekly";
 
 export function WeeklyScreen() {
-  const html = weeklyHtml();
+  const report = buildWeeklyReport();
   return (
     <>
       <header>
-        <ScreenTitle icon={Send} kicker="יום ראשון 08:00 · אין שליחה" title="דוח שבועי" />
+        <ScreenTitle icon={Send} kicker="יום ראשון 08:00" title="דוח שבועי" detail="תצוגה בלבד. אין שליחה." />
       </header>
       <Glass>
-        <Pill tone="warn">הכפתור לא קיים. המייל לא יוצא.</Pill>
-        <iframe title="תצוגת מייל שבועי" className="mt-3 h-96 w-full rounded-2xl bg-white" srcDoc={html} />
+        <IconBadge icon={Send} tone="sun" />
+        <h2 className="mt-4 text-lg font-semibold">אין שליחה</h2>
+        <p className="mt-2 text-sm text-muted-foreground">הכפתור לא קיים. המייל לא יוצא.</p>
+        <p className="mt-1 text-sm text-muted-foreground">{report.when}</p>
+      </Glass>
+      <Glass>
+        <h2 className="font-semibold">{report.title}</h2>
+        <ul className="mt-3 space-y-2 text-sm leading-6">
+          {report.lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       </Glass>
     </>
   );
@@ -52,15 +62,15 @@ export function CostsScreen() {
 }
 
 export function HolidayScreen() {
-  const upcoming = HOLIDAYS.filter((row) => row.date >= "2026-12-08").slice(0, 12);
+  const rows = HOLIDAYS.slice().sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "he"));
   return (
     <>
       <header>
-        <ScreenTitle icon={CalendarDays} tone="coral" kicker={HOLIDAY_APPROVAL} title="לוח חגים" />
+        <ScreenTitle icon={CalendarDays} tone="coral" kicker="ממתין לאישור שי" title="לוח חגים" />
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">ימים טובים בישראל לשנים 2026 ו־2027, מלוח עברי. החסימה בחייגן ובנקודות המגע פעילה, ומסומנת כממתינה לאישור שי.</p>
       </header>
       <ul className="grid gap-2">
-        {upcoming.map((row) => (
+        {rows.map((row) => (
           <Glass key={`${row.date}-${row.name}`}>
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-semibold">{row.name}</h2>

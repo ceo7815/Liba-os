@@ -194,7 +194,7 @@ export function OfficeFrame({
           ) : null}
         </header>
         <main id="office-main" className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pb-6 pt-1 sm:px-6 lg:px-8 lg:pb-10">
-          <div key={`${pathname}-${persona.id}-${entity}`} className="enter mx-auto flex w-full max-w-6xl flex-col gap-4">
+          <div key={`${pathname}-${persona.id}-${entity}`} className="mx-auto flex w-full max-w-6xl flex-col gap-4">
             {children}
           </div>
         </main>

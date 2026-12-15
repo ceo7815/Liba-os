@@ -60,7 +60,7 @@ export function Glass({
 }) {
   return (
     <section
-      className={cn("glass glass-noise enter p-4 sm:p-5", className)}
+      className={cn("glass glass-noise p-4 sm:p-5", className)}
       style={{ ["--i" as string]: index }}
     >
       {children}

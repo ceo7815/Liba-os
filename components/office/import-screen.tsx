@@ -1,20 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FileSpreadsheet } from "lucide-react";
 import { Glass, ScreenTitle } from "@/components/office/chrome";
-import { previewOfficeCsv, type ImportPreview } from "@/lib/office/import-rows";
-
-const SAMPLE_DEALS = `ישות,חודש,נציג,לקוח,תעודת זהות,סוג,תאריך,סכום כולל מע״מ,פרמיה חודשית,מקור,מערכת,סטטוס חשבונית
-שמש,2026-12,שלו,נועה ברק,1234,פדיון,2026-12-03,11800,,מערכת,ייבוא,תואם`;
-
-const SAMPLE_BALANCES = `ישות,נציג,לקוח,תעודת זהות,תאריך פתיחה,סכום,נגבה,סומן שולם
-ליבה,שלו,יעל דהן,6060,2026-07-20,3200,2800,כן`;
+import { previewForEntity, sampleOfficeCsv, type ImportPreview } from "@/lib/office/import-rows";
+import type { Entity } from "@/lib/office/types";
 
 export function ImportScreen() {
-  const [deals, setDeals] = useState(SAMPLE_DEALS);
-  const [balances, setBalances] = useState(SAMPLE_BALANCES);
+  const params = useSearchParams();
+  const entity: Entity = params.get("entity") === "shemesh" ? "shemesh" : "liba";
+  const sample = sampleOfficeCsv(entity);
+  const [deals, setDeals] = useState(sample.deals);
+  const [balances, setBalances] = useState(sample.balances);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
+
+  useEffect(() => {
+    const next = sampleOfficeCsv(entity);
+    setDeals(next.deals);
+    setBalances(next.balances);
+    setPreview(null);
+  }, [entity]);
 
   return (
     <div className="space-y-4">
@@ -37,7 +43,7 @@ export function ImportScreen() {
         <button
           type="button"
           className="w-fit rounded-full bg-foreground px-4 py-2 text-sm font-bold text-background"
-          onClick={() => setPreview(previewOfficeCsv(deals, balances))}
+          onClick={() => setPreview(previewForEntity(deals, balances, entity))}
         >
           הרצה יבשה
         </button>

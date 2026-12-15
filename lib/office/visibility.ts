@@ -3,6 +3,11 @@ import { BALANCES } from "@/lib/office/seed";
 import { FEES, type FeeItem } from "@/lib/office/sumit";
 import type { BalanceRow, Entity, RepKey } from "@/lib/office/types";
 
+/** Rows that belong to the entity currently selected in the office shell. */
+export function forEntity<T extends { entity: Entity }>(rows: T[], entity: Entity): T[] {
+  return rows.filter((row) => row.entity === entity);
+}
+
 function ownBook<T extends { entity: Entity; repKey: RepKey }>(rows: T[], persona: OfficePersona, entity: Entity): T[] {
   return rows.filter((row) => {
     if (row.entity !== entity) return false;

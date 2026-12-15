@@ -48,7 +48,7 @@ export function SaleV2Form({
     <div className="grid gap-4">
       {page === 1 ? (
         <>
-          <section className="glass glass-noise rounded-[20px] p-4">
+          <section className="glass relative rounded-[20px] p-4">
             <h2 className="text-lg font-black">א. פרטי המכירה</h2>
             <p className="mt-1 text-xs text-muted-foreground">שדה עם <span className="text-[#c98600]">*</span> הוא שדה חובה.</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -92,7 +92,7 @@ export function SaleV2Form({
                 </tbody>
               </table>
             </div>
-            <button type="button" className="mt-2 text-sm font-semibold" disabled={form.agents.length >= MAX_AGENTS} onClick={() => set({ agents: [...form.agents, { company: "", number: "", products: "" }] })}>+ הוספת חברה</button>
+            <button type="button" className="relative z-20 mt-2 inline-flex h-10 items-center rounded-full bg-white px-4 text-sm font-semibold" disabled={form.agents.length >= MAX_AGENTS} onClick={() => set({ agents: [...form.agents, { company: "", number: "", products: "" }] })}>+ הוספת חברה</button>
             <div className="mt-3">
               <span className="text-sm font-medium">ביטול תקופת אכשרה<Star required /></span>
               <div className="mt-1 flex gap-2">
@@ -106,7 +106,7 @@ export function SaleV2Form({
               ) : null}
             </div>
           </section>
-          <section className="glass glass-noise rounded-[20px] p-4">
+          <section className="glass relative rounded-[20px] p-4">
             <h2 className="text-lg font-black">ב. קוד הנחה ופירוט הנחות</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Box label="קוד הנחה" required><input className={fieldClass} dir="ltr" value={form.discountCode} onChange={(event) => set({ discountCode: event.target.value })} /></Box>
@@ -116,7 +116,7 @@ export function SaleV2Form({
             <p className="text-xs text-muted-foreground">כיסוי, מבוטח, גיל, % הנחה, שנים בהנחה, הנחה חריגה?, אישור חריג / קיזוז.</p>
             <p className="mt-2 text-xs">הנחה חריגה היא הנחה מעבר להסכם ההנחה. כשמסמנים «חריגה», חובה לרשום מי אישר אותה או מה קוזז (למשל מהעמלה).</p>
           </section>
-          <section className="glass glass-noise rounded-[20px] p-4">
+          <section className="glass relative rounded-[20px] p-4">
             <h2 className="text-lg font-black">ג. פרטי המבוטחים — במלואם</h2>
             <p className="text-xs text-muted-foreground">ראשי חובה · בן/בת זוג ועד {MAX_CHILDREN} ילדים לפי הצורך</p>
             {main ? (
@@ -163,7 +163,7 @@ export function SaleV2Form({
             </div>
             <Box label="מוטבים"><input className={fieldClass} defaultValue="יורשים חוקיים" /></Box>
           </section>
-          <section className="glass glass-noise rounded-[20px] p-4">
+          <section className="glass relative rounded-[20px] p-4">
             <h2 className="text-lg font-black">ד. פרטי שעבוד</h2>
             <div className="mt-2 flex gap-2">
               <button type="button" className="rounded-full bg-white px-3 py-1 text-sm" onClick={() => set({ pledge: "no" })}>אין שעבוד</button>
@@ -186,7 +186,7 @@ export function SaleV2Form({
       ) : null}
 
       {page === 2 ? (
-        <section className="glass glass-noise rounded-[20px] p-4">
+        <section className="glass relative rounded-[20px] p-4">
           <h2 className="text-lg font-black">מצב ישן — כל הביטוחים הקיימים של הלקוח</h2>
           <p className="mt-1 text-sm">ממלאים לפי הר הביטוח והפוליסות של הלקוח. כל כיסוי שמבוטל צריך להופיע גם בטבלת הביטולים בעמוד 4.</p>
           <h3 className="mt-3 text-sm font-bold">אופן קבלת מידע על ביטוחים קיימים</h3>
@@ -226,7 +226,7 @@ export function SaleV2Form({
       ) : null}
 
       {page === 3 ? (
-        <section className="glass glass-noise rounded-[20px] p-4">
+        <section className="glass relative rounded-[20px] p-4">
           <h2 className="text-lg font-black">מצב חדש — השוואה מול המצב הישן</h2>
           <p className="mt-1 text-sm">כל טבלה כאן מקבילה לטבלה בעמוד 2. המחיר אחרי הנחה מחושב לבד ואפשר לתקן אותו.</p>
           <h3 className="mt-3 text-sm font-bold">כיסויים לאחר התאמת צרכים</h3>
@@ -252,7 +252,7 @@ export function SaleV2Form({
       ) : null}
 
       {page === 4 ? (
-        <section className="glass glass-noise rounded-[20px] p-4">
+        <section className="glass relative rounded-[20px] p-4">
           <h2 className="text-lg font-black">תשלום, טבלאות ביטול והחלטה, וחתימה</h2>
           <p className="mt-1 text-sm">החתימה נפתחת רק אחרי שכל שדות החובה בכל ארבעת העמודים מולאו, כמו בטפסי SMS.</p>
           <h3 className="mt-3 text-sm font-bold">פרטי המשלם</h3>

@@ -7,6 +7,8 @@ import { Glass, Pill, ScreenTitle } from "@/components/office/chrome";
 import { loadExtraAudit } from "@/components/office/session";
 import { can, personaById } from "@/lib/office/roles";
 import { SEED_AUDIT, type AuditEvent } from "@/lib/office/seed";
+import { forEntity } from "@/lib/office/visibility";
+import type { Entity } from "@/lib/office/types";
 
 function stamp(iso: string) {
   return new Intl.DateTimeFormat("he-IL", {
@@ -21,6 +23,7 @@ function stamp(iso: string) {
 export function AuditScreen() {
   const params = useSearchParams();
   const persona = personaById(params.get("as"));
+  const entity: Entity = params.get("entity") === "shemesh" ? "shemesh" : "liba";
   const [extra, setExtra] = useState<AuditEvent[]>([]);
 
   useEffect(() => {
@@ -39,7 +42,7 @@ export function AuditScreen() {
     );
   }
 
-  const events = [...extra, ...SEED_AUDIT];
+  const events = forEntity([...extra, ...SEED_AUDIT], entity);
 
   return (
     <>
@@ -48,6 +51,12 @@ export function AuditScreen() {
         <p className="mt-2 text-sm text-muted-foreground">כל כניסה למסך במודול נרשמת. בהדגמה זה נשמר בדפדפן, לא במסד.</p>
       </header>
       <div className="grid gap-3">
+        {events.length === 0 ? (
+          <Glass>
+            <h2 className="text-lg font-semibold">אין אירועים בישות הזו</h2>
+            <p className="mt-2 text-sm text-muted-foreground">היומן מציג רק את הישות שנבחרה למעלה.</p>
+          </Glass>
+        ) : null}
         {events.map((event, index) => (
           <Glass key={event.id} index={index} className="flex flex-wrap items-center justify-between gap-3">
             <div>

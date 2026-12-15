@@ -80,7 +80,7 @@ export function DataGate({
 
 export function PhaseTools({ onFail }: { onFail: () => void }) {
   return (
-    <button type="button" onClick={onFail} className="text-[11px] font-semibold text-muted-foreground underline-offset-2 hover:underline">
+    <button type="button" onClick={onFail} className="relative z-20 inline-flex h-10 items-center rounded-full bg-white/80 px-3 text-[11px] font-semibold text-muted-foreground">
       הדמה תקלת מתאם
     </button>
   );

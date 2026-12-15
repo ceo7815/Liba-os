@@ -12,7 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { CountUp } from "@/components/ui/count-up";
 import { formatIls } from "@/lib/format/numbers";
 import {
   applyApproval,
@@ -98,19 +97,19 @@ export function CommissionsScreen() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Glass>
           <p className="text-[11px] text-muted-foreground">{can(persona, "see_all_rows") ? "עמלות הנציגים" : "העמלה שלי"}</p>
-          <p className="mt-2 text-3xl"><CountUp value={report.personalTotal} text={formatIls} /></p>
+          <p className="mt-2 text-3xl">{formatIls(report.personalTotal)}</p>
           {!can(persona, "see_all_rows") && report.personalTotal > 0 ? <p className="mt-2 text-sm font-semibold">כל הכבוד</p> : null}
         </Glass>
         {report.showOverride && report.override ? (
           <Glass>
             <p className="text-[11px] text-muted-foreground">עמלת על · החברה משלמת</p>
-            <p className="mt-2 text-3xl"><CountUp value={report.override.total} text={formatIls} /></p>
+            <p className="mt-2 text-3xl">{formatIls(report.override.total)}</p>
             <p className="mt-1 text-xs text-muted-foreground">בסיס {formatIls(report.override.baseGross)}</p>
           </Glass>
         ) : persona.repKey ? (
           <Glass>
             <p className="text-[11px] text-muted-foreground">גבייה שנכנסה לחישוב</p>
-            <p className="mt-2 text-3xl"><CountUp value={progress?.gross ?? 0} text={formatIls} /></p>
+            <p className="mt-2 text-3xl">{formatIls(progress?.gross ?? 0)}</p>
           </Glass>
         ) : (
           <Glass>

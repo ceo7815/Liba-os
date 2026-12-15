@@ -42,7 +42,9 @@ test("outbound touchpoints stay with Shai and stop on Saturday", () => {
   assert.equal(sendDecision(draft, personaById("shai")).ok, true);
   assert.equal(sendDecision(draft, personaById("nadav")).ok, false);
   assert.equal(sendDecision(draft, personaById("shalev")).ok, false);
-  assert.match(sendDecision(TOUCHPOINTS.find((item) => item.id === "t5")!, personaById("shai")).reason, /הסכמה/);
+  const holidayTouch = TOUCHPOINTS.find((item) => item.id === "t5")!;
+  assert.match(sendDecision(holidayTouch, personaById("shai")).reason, /חג הבנות/);
+  assert.match(sendDecision({ ...holidayTouch, on: "2026-12-09" }, personaById("shai")).reason, /הסכמה/);
 });
 
 test("coverage, coach, and SUMIT stay local", () => {

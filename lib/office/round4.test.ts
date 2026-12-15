@@ -76,6 +76,9 @@ test("holidays and Shabbat block dialing and messages, and are still pending app
   assert.equal(queueAction(QUEUE[0], DEMO_NOW_MINUTES, "2026-04-02").action, "closed_hours");
   assert.equal(queueAction(QUEUE[0], DEMO_NOW_MINUTES, "2026-12-08").action, "dial");
   assert.equal(isBlockedDay("2026-12-12").blocked, true);
+  assert.equal(holidayOn("2026-12-10")?.name, "חג הבנות");
+  assert.equal(isBlockedDay("2026-12-10").blocked, true);
+  assert.equal(holidayOn("2026-12-08"), null);
   const item = { ...TOUCHPOINTS[0], on: "2026-04-02" };
   assert.equal(sendDecision(item, personaById("shai")).ok, false);
 });
