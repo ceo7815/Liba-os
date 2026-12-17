@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
-import { OS_SYSTEM_COOKIE, osSystemHome, type OsSystem } from "@/lib/systems";
+import { loginDestination } from "@/lib/auth-return";
+import { OS_SYSTEM_COOKIE, type OsSystem } from "@/lib/systems";
 
 function rememberSystem(system: OsSystem) {
   document.cookie = `${OS_SYSTEM_COOKIE}=${system}; Path=/; Max-Age=31536000; SameSite=Lax`;
@@ -13,16 +14,18 @@ function rememberSystem(system: OsSystem) {
 export function SystemGate({
   disabledError,
   signedIn = false,
+  returnTo = null,
 }: {
   disabledError?: boolean;
   signedIn?: boolean;
+  returnTo?: string | null;
 }) {
   const [system, setSystem] = useState<OsSystem | null>(null);
 
   function choose(next: OsSystem) {
     rememberSystem(next);
     if (signedIn) {
-      window.location.assign(osSystemHome(next));
+      window.location.assign(loginDestination(next, returnTo));
       return;
     }
     setSystem(next);
@@ -100,7 +103,7 @@ export function SystemGate({
         >
           חזרה לבחירת מערכת
         </button>
-        <LoginForm disabledError={disabledError} redirectTo={osSystemHome(system)} />
+        <LoginForm disabledError={disabledError} redirectTo={loginDestination(system, returnTo)} />
       </div>
     </AuthCard>
   );

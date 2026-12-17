@@ -29,6 +29,7 @@ import {
 } from "@/lib/design-lab/fixtures";
 import { formatIls } from "@/lib/finance/categories";
 import { PERMISSION_KEYS } from "@/lib/permissions/catalog";
+import { osSystemHome } from "@/lib/systems";
 import type { Profile } from "@/lib/types";
 
 const previewProfile: Profile = {
@@ -77,7 +78,7 @@ export default function DesignLabPage({
         }
         footer={shemesh ? "© שמש · מערכת פנימית" : "© ליבה ביטוח ופנסיוני · מערכת פנימית"}
       >
-        <LoginForm redirectTo={shemesh ? "/shemesh" : "/dashboard"} />
+        <LoginForm redirectTo={shemesh ? osSystemHome("shemesh") : osSystemHome("liba")} />
       </AuthCard>
     );
   }
