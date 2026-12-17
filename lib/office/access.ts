@@ -1,7 +1,11 @@
-import { hasPermission, type AccessProfile } from "@/lib/permissions/access";
+import { canViewShemesh, hasPermission, type AccessProfile } from "@/lib/permissions/access";
 
+/**
+ * Office is the shared Liba/Shemesh desk. Admins and anyone already allowed
+ * into Shemesh can open it, as can anyone granted `office.home` directly.
+ */
 export function canViewOffice(profile: AccessProfile | null | undefined): boolean {
-  return hasPermission(profile, "office.home");
+  return hasPermission(profile, "office.home") || canViewShemesh(profile);
 }
 
 export function officeLocalDemo(): boolean {

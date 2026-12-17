@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SystemGate } from "@/components/auth/system-gate";
+import { safeOfficeReturn } from "@/lib/auth-return";
 
 export const metadata: Metadata = {
   title: "התחברות",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { error?: string; pick?: string };
+  searchParams: { error?: string; pick?: string; next?: string };
 }) {
   let signedIn = false;
   if (searchParams.pick === "1") {
@@ -22,6 +23,7 @@ export default async function LoginPage({
     <SystemGate
       disabledError={searchParams.error === "disabled"}
       signedIn={signedIn}
+      returnTo={safeOfficeReturn(searchParams.next)}
     />
   );
 }

@@ -1,7 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  authenticatedEntryRedirect,
+  isProtectedAppPath,
+  splitAppPath,
+  unauthenticatedEntryRedirect,
+} from "@/lib/auth-return";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/env";
-import { isOsSystem, osSystemHome, OS_SYSTEM_COOKIE } from "@/lib/systems";
+import { OS_SYSTEM_COOKIE } from "@/lib/systems";
 
 const PUBLIC_PREFIXES = [
   "/login",
@@ -17,23 +23,19 @@ function isPublicPath(pathname: string) {
   );
 }
 
-function isProtectedPath(pathname: string) {
-  return (
-    pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/agents") ||
-    pathname.startsWith("/portals") ||
-    pathname.startsWith("/vault") ||
-    pathname.startsWith("/organization") ||
-    pathname.startsWith("/finance") ||
-    pathname.startsWith("/employees") ||
-    pathname.startsWith("/sales-dashboard") ||
-    pathname.startsWith("/marketing-dashboard") ||
-    pathname.startsWith("/lead-control") ||
-    pathname.startsWith("/interfaces") ||
-    pathname.startsWith("/academy") ||
-    pathname.startsWith("/shemesh") ||
-    pathname.startsWith("/office")
-  );
+function redirectToPath(request: NextRequest, target: string) {
+  const url = request.nextUrl.clone();
+  const split = splitAppPath(target, url.origin);
+  url.pathname = split.pathname;
+  url.search = split.search;
+  url.hash = "";
+  return NextResponse.redirect(url);
+}
+
+function continueWithPath(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.set("x-liba-path", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  return NextResponse.next({ request: { headers } });
 }
 
 /**
@@ -46,16 +48,14 @@ export async function updateSession(request: NextRequest) {
     process.env.SHEMESH_LOCAL_DEMO === "1" &&
     (pathname === "/login" || pathname === "/shemesh" || pathname.startsWith("/shemesh/"))
   ) {
-    return NextResponse.next({ request });
+    return continueWithPath(request);
   }
 
   if (process.env.OFFICE_LOCAL_DEMO === "1" && pathname.startsWith("/office")) {
-    return NextResponse.next({ request });
+    return continueWithPath(request);
   }
 
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  let supabaseResponse = continueWithPath(request);
 
   const supabase = createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {
     cookies: {
@@ -66,7 +66,7 @@ export async function updateSession(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value),
         );
-        supabaseResponse = NextResponse.next({ request });
+        supabaseResponse = continueWithPath(request);
         cookiesToSet.forEach(({ name, value, options }) =>
           supabaseResponse.cookies.set(name, value, options),
         );
@@ -84,27 +84,19 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!userId) {
-    if (isProtectedPath(pathname) || pathname === "/") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      url.search = "";
-      return NextResponse.redirect(url);
-    }
+    const target = unauthenticatedEntryRedirect(pathname, request.nextUrl.search);
+    if (target) return redirectToPath(request, target);
     return supabaseResponse;
   }
 
-  const pickingSystem =
-    pathname === "/login" && request.nextUrl.searchParams.get("pick") === "1";
+  const home = authenticatedEntryRedirect(
+    pathname,
+    request.nextUrl.searchParams,
+    request.cookies.get(OS_SYSTEM_COOKIE)?.value,
+  );
+  if (home) return redirectToPath(request, home);
 
-  if ((pathname === "/login" || pathname === "/") && !pickingSystem) {
-    const url = request.nextUrl.clone();
-    const system = request.cookies.get(OS_SYSTEM_COOKIE)?.value;
-    url.pathname = osSystemHome(isOsSystem(system) ? system : "liba");
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  if (!isPublicPath(pathname) && !isProtectedPath(pathname) && pathname !== "/") {
+  if (!isPublicPath(pathname) && !isProtectedAppPath(pathname) && pathname !== "/") {
     return supabaseResponse;
   }
 

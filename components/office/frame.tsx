@@ -23,6 +23,7 @@ import {
 import { Aurora } from "@/components/brand/aurora";
 import { LogoBadge } from "@/components/brand/logo-badge";
 import { loadEntity, recordOfficeView, saveEntity } from "@/components/office/session";
+import { resolveOfficeEntity } from "@/lib/office/entity";
 import { can, isKnownPersona, PERSONAS, personaById, type OfficePersonaId } from "@/lib/office/roles";
 import type { Entity } from "@/lib/office/types";
 import type { Profile } from "@/lib/types";
@@ -71,10 +72,7 @@ export function OfficeFrame({
   const personaKnown = isKnownPersona(rawPersona);
   const explicitEntity = params.get("entity");
   const [rememberedEntity, setRememberedEntity] = useState<Entity | null>(null);
-  const entity: Entity =
-    explicitEntity === "shemesh" || explicitEntity === "liba"
-      ? explicitEntity
-      : rememberedEntity ?? (persona.role === "team_lead" ? "shemesh" : "liba");
+  const entity = resolveOfficeEntity(explicitEntity, rememberedEntity, persona.role);
   const query = params.toString();
 
   const links = useMemo(
